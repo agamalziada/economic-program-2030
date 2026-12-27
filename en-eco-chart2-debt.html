@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget sector debt (% of GDP) | Zawia3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;1,400&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --z3-font-scale: 1;
+            --bg-wall: #F9F8F6;
+            --bg-card: #F2F3F2;
+            --text-primary: #18181B;
+            --text-secondary: #3F3F46;
+            --text-muted: #6E6E77;
+            --border-color: #27272A;
+            --accent: #D97706;
+            --accent-soft: rgba(217, 119, 6, 0.16);
+            --accent-border: rgba(217, 119, 6, 0.45);
+            --cyan: #1EA1B3;
+            --cyan-soft: rgba(30, 161, 179, 0.16);
+            --cyan-border: rgba(30, 161, 179, 0.45);
+            --ink-shadow: rgba(24, 24, 27, 0.16);
+            --tape-bg: rgba(245, 238, 220, 0.85);
+            --dot-color: rgba(24, 24, 27, 0.08);
+            --grid-line: rgba(39, 39, 42, 0.12);
+        }
+        html.dark, body.dark, [data-theme="dark"] {
+            --bg-wall: #121212;
+            --bg-card: #1D1D1D;
+            --text-primary: #F4F4F5;
+            --text-secondary: #D4D4D8;
+            --text-muted: #A1A1AA;
+            --border-color: #71717A;
+            --accent: #F59E0B;
+            --accent-soft: rgba(245, 158, 11, 0.18);
+            --accent-border: rgba(245, 158, 11, 0.5);
+            --cyan: #26B7C9;
+            --cyan-soft: rgba(38, 183, 201, 0.18);
+            --cyan-border: rgba(38, 183, 201, 0.5);
+            --ink-shadow: rgba(0, 0, 0, 0.55);
+            --tape-bg: rgba(65, 60, 50, 0.72);
+            --dot-color: rgba(255, 255, 255, 0.07);
+            --grid-line: rgba(255, 255, 255, 0.1);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]):not(.light) {
+                --bg-wall: #121212;
+                --bg-card: #1D1D1D;
+                --text-primary: #F4F4F5;
+                --text-secondary: #D4D4D8;
+                --text-muted: #A1A1AA;
+                --border-color: #71717A;
+                --accent: #F59E0B;
+                --accent-soft: rgba(245, 158, 11, 0.18);
+                --accent-border: rgba(245, 158, 11, 0.5);
+                --cyan: #26B7C9;
+                --cyan-soft: rgba(38, 183, 201, 0.18);
+                --cyan-border: rgba(38, 183, 201, 0.5);
+                --ink-shadow: rgba(0, 0, 0, 0.55);
+                --tape-bg: rgba(65, 60, 50, 0.72);
+                --dot-color: rgba(255, 255, 255, 0.07);
+                --grid-line: rgba(255, 255, 255, 0.1);
+            }
+        }
+
+        html[lang="ar"] *, html[lang="ar"] *::before, html[lang="ar"] *::after {
+            font-family: 'Amiri', serif !important;
+            font-weight: 400 !important;
+            box-sizing: border-box;
+        }
+        html:not([lang="ar"]) *, html:not([lang="ar"]) *::before, html:not([lang="ar"]) *::after {
+            font-family: 'Libre Baskerville', serif !important;
+            font-weight: 400 !important;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 8px;
+            background-color: transparent;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .embed-container {
+            position: relative;
+            width: 100%;
+            max-width: 920px;
+            margin: 12px auto;
+            background-color: var(--bg-wall);
+            background-image: radial-gradient(var(--dot-color) 1.2px, transparent 1.2px);
+            background-size: 16px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            box-shadow: 5px 6px 0px var(--ink-shadow);
+            padding: clamp(16px, 3vw, 28px);
+        }
+
+        .tape-strip {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-1.4deg);
+            width: 130px;
+            height: 26px;
+            background-color: var(--tape-bg);
+            border: 1px dashed rgba(120, 110, 90, 0.35);
+            clip-path: polygon(2% 0%, 98% 4%, 100% 96%, 0% 98%);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .stamp-badge {
+            display: inline-block;
+            border: 1.5px dashed var(--accent);
+            color: var(--accent);
+            padding: 2px 10px;
+            font-size: calc(0.84rem * var(--z3-font-scale));
+            transform: rotate(-1.6deg);
+            border-radius: 4px;
+            margin-bottom: 6px;
+            background: var(--accent-soft);
+        }
+
+        .z3-title {
+            font-size: calc(clamp(1.25rem, 2.3vw, 1.6rem) * var(--z3-font-scale));
+            line-height: 1.35;
+            margin: 0 0 6px 0;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--cyan);
+            display: inline-block;
+            padding-bottom: 2px;
+        }
+
+        .z3-subtitle {
+            font-size: calc(clamp(0.95rem, 1.25vw, 1.04rem) * var(--z3-font-scale));
+            line-height: 1.5;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .z3-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border-color);
+            box-shadow: 2px 3px 0px var(--ink-shadow);
+            flex-shrink: 0;
+        }
+
+        /* Tabs */
+        .tabs-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 18px 0 12px 0;
+        }
+        .tab-btn {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-color);
+            border-radius: 18px 5px 14px 6px / 6px 15px 5px 16px;
+            padding: 5px 12px;
+            font-size: calc(0.9rem * var(--z3-font-scale));
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+        .tab-btn:nth-child(odd) { transform: rotate(-1deg); }
+        .tab-btn:nth-child(even) { transform: rotate(1deg); }
+        .tab-btn:hover { transform: rotate(0deg) translateY(-2px); box-shadow: 2px 3px 0 var(--ink-shadow); }
+        .tab-btn.active {
+            background: var(--text-primary);
+            color: var(--bg-wall);
+            transform: rotate(0deg);
+            box-shadow: 3px 3px 0 var(--cyan);
+        }
+        .tab-btn.alert-tab.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 3px 3px 0 var(--border-color);
+        }
+
+        .legend-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: calc(0.88rem * var(--z3-font-scale));
+            color: var(--text-muted);
+        }
+        .leg-dot {
+            display: inline-block;
+            width: 14px;
+            height: 10px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 2px;
+            margin-inline-end: 6px;
+            vertical-align: middle;
+        }
+
+        /* Chart Stage */
+        .chart-stage {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px 4px 14px 5px / 5px 12px 4px 10px;
+            padding: 12px 8px 6px 8px;
+            position: relative;
+        }
+
+        .area-svg {
+            width: 100%;
+            height: auto;
+            display: block;
+            overflow: visible;
+        }
+
+        .ink-path {
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            filter: url(#ink-rough);
+        }
+        .area-fill {
+            filter: url(#ink-rough);
+            transition: opacity 0.25s ease;
+        }
+        .point-group {
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+        }
+        .point-group.dimmed { opacity: 0.2; }
+        .point-dot {
+            transition: r 0.18s ease;
+            filter: url(#ink-rough);
+        }
+        .point-group:hover .point-dot { r: 7; }
+
+        /* Sticky Detail Box */
+        .detail-box {
+            margin-top: 14px;
+            background: var(--bg-wall);
+            border: 1.5px solid var(--border-color);
+            border-inline-start: 4px solid var(--cyan);
+            border-radius: 6px 14px 5px 12px;
+            padding: 12px 16px;
+            box-shadow: 3px 4px 0px var(--ink-shadow);
+        }
+        .detail-box.target-mode {
+            border-inline-start-color: var(--accent);
+        }
+        .detail-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        .detail-num {
+            font-size: calc(1.5rem * var(--z3-font-scale));
+            color: var(--cyan);
+        }
+        .detail-box.target-mode .detail-num {
+            color: var(--accent);
+        }
+        .detail-text {
+            font-size: calc(1rem * var(--z3-font-scale));
+            line-height: 1.55;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* Alert View */
+        .alert-view { display: none; }
+        .alert-view.active { display: block; }
+        .alert-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-top: 12px;
+        }
+        .alert-card {
+            background: var(--bg-wall);
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px 4px 12px 4px;
+            padding: 14px;
+            box-shadow: 3px 4px 0 var(--ink-shadow);
+        }
+        .alert-big {
+            font-size: calc(2.1rem * var(--z3-font-scale));
+            line-height: 1.1;
+            margin: 4px 0;
+        }
+
+        .z3-footer {
+            margin-top: 14px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border-color);
+            font-size: calc(0.86rem * var(--z3-font-scale));
+            color: var(--text-muted);
+        }
+    svg text{direction:ltr} @media(max-width:480px){.line-svg text,.area-svg text{font-size:19px}}
+    </style>
+</head>
+<body>
+
+    <!-- SVG Ink Filter & Hatching Patterns -->
+    <svg width="0" height="0" style="position:absolute;">
+        <defs>
+            <filter id="ink-rough">
+                <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+            <pattern id="hatch-cyan" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#1EA1B3" stroke-width="2.5" stroke-opacity="0.32" />
+            </pattern>
+            <pattern id="hatch-accent" width="8" height="8" patternTransform="rotate(-45 0 0)" patternUnits="userSpaceOnUse">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#D97706" stroke-width="2.8" stroke-opacity="0.36" />
+            </pattern>
+        </defs>
+    </svg>
+
+    <div class="embed-container">
+        <div class="tape-strip"></div>
+
+        <!-- Header -->
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
+            <div>
+                <div class="stamp-badge" data-i18n="badge">وثيقة البرنامج الوطني 2027–2030</div>
+                <h2 class="z3-title" data-i18n="title">إجمالي دين أجهزة الموازنة العامة (% من الناتج المحلي)</h2>
+                <p class="z3-subtitle" data-i18n="subtitle">موجات صعود وهبوط الدين بين 2016/2017 والصدمات العالمية وصولًا لمستهدف 69.5% بحلول 2029/2030</p>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs-row">
+            <button class="tab-btn active" data-filter="all" data-i18n="tab_all">كل المسار (14 عامًا)</button>
+            <button class="tab-btn" data-filter="actual" data-i18n="tab_actual">الفعلي (2016–2026)</button>
+            <button class="tab-btn" data-filter="target" data-i18n="tab_target">المستهدف (2026–2030)</button>
+            <button class="tab-btn alert-tab" data-filter="alert" data-i18n="tab_alert">فوائد الدين: الرقم الغائب</button>
+        </div>
+
+        <!-- Chart View -->
+        <div id="chart-wrapper">
+            <div class="legend-row">
+                <div>
+                    <span style="margin-inline-end:12px;"><span class="leg-dot" style="background:var(--cyan-soft); border-color:var(--cyan);"></span><span data-i18n="leg_actual">المسار الفعلي (مُظلّل باليد)</span></span>
+                    <span><span class="leg-dot" style="background:var(--accent-soft); border-color:var(--accent);"></span><span data-i18n="leg_target">المستهدف (2026–2030)</span></span>
+                </div>
+                <span data-i18n="hint">اختر/ي أي نقطة على الموجة للتفاصيل</span>
+            </div>
+
+            <div class="chart-stage">
+                <svg id="area-svg" class="area-svg" viewBox="0 0 820 270" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+
+            <div class="detail-box target-mode" id="detail-box">
+                <div class="detail-header">
+                    <strong id="detail-year" style="font-size:calc(1.15rem * var(--z3-font-scale));">2029/2030</strong>
+                    <span class="detail-num" id="detail-val">69.5%</span>
+                </div>
+                <p class="detail-text" id="detail-note">المستهدف النهائي لخفض إجمالي دين أجهزة الموازنة العامة إلى ما دون 70% من الناتج المحلي الإجمالي.</p>
+            </div>
+        </div>
+
+        <!-- Alert View -->
+        <div class="alert-view" id="alert-view">
+            <div class="chart-stage" style="padding:16px;">
+                <p class="detail-text" data-i18n="alert_intro">
+                    تكتفي الوثيقة بعرض خدمة الدين كنسبة من الناتج المحلي، ولا تنشر خط أساس لمؤشر خفض فوائد الدين من 67.8% من الإيرادات العامة إلى 43.1% الذي أعلنه رئيس الوزراء، رغم أن بيانات وزارة المالية تُظهر أن الفوائد التهمت 83.4% من الإيرادات في أول سبعة أشهر من 2025/2026.
+                </p>
+                <div class="alert-cards">
+                    <div class="alert-card" style="border-inline-start: 4px solid var(--cyan);">
+                        <div class="z3-subtitle" data-i18n="alert_pm_lbl">خط الأساس المعلن من رئيس الوزراء</div>
+                        <div class="alert-big" style="color:var(--cyan);">67.8%</div>
+                        <p class="detail-text" data-i18n="alert_pm_desc">كنسبة من الإيرادات العامة (لا وجود له داخل الوثيقة).</p>
+                    </div>
+                    <div class="alert-card" style="border-inline-start: 4px solid var(--accent);">
+                        <div class="z3-subtitle" data-i18n="alert_mof_lbl">الفعلي (أول 7 أشهر 2025/2026)</div>
+                        <div class="alert-big" style="color:var(--accent);">83.4%</div>
+                        <p class="detail-text" data-i18n="alert_mof_desc">وفق بيانات وزارة المالية (مقابل تقدير 74% في الموازنة).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="z3-footer" data-i18n="source">
+            المصدر: النسخة الكاملة للبرنامج الوطني للتحول الاقتصادي (2027–2030)، وزارة التخطيط والتنمية الاقتصادية والبنك المركزي، ص 34.
+        </div>
+    </div>
+
+    <script>
+        const debtData = [
+            { y: "16/17", full: "2016/2017", v: 100.9, type: "actual", ar: "ذروة الدين في السلسلة متجاوزًا حاجز 100% من الناتج المحلي الإجمالي.", en: "Peak debt in the series, exceeding 100% of GDP.", fr: "Pic de la dette dépassant 100% du PIB." },
+            { y: "17/18", full: "2017/2018", v: 90.5, type: "actual", ar: "تراجع حاد بنحو 10.4 نقطة مئوية مقارنةً بالعام السابق.", en: "Sharp drop of 10.4 pp from the previous year.", fr: "Forte baisse de 10,4 points." },
+            { y: "18/19", full: "2018/2019", v: 83.9, type: "actual", ar: "مواصلة مسار خفض الدين نحو 83.9% من الناتج.", en: "Continued decline toward 83.9% of GDP.", fr: "Poursuite de la baisse vers 83,9%." },
+            { y: "19/20", full: "2019/2020", v: 80.9, type: "actual", ar: "أدنى مستوى مسجل قبل تداعيات جائحة فيروس كورونا.", en: "Lowest recorded level prior to COVID-19.", fr: "Plus bas niveau avant la pandémie." },
+            { y: "20/21", full: "2020/2021", v: 84.6, type: "actual", ar: "ارتداد الدين للأعلى نتيجة إجراءات مواجهة جائحة كورونا.", en: "Rebound driven by COVID-19 response measures.", fr: "Rebond dû aux mesures COVID-19." },
+            { y: "21/22", full: "2021/2022", v: 87.2, type: "actual", ar: "استمرار الصعود إلى 87.2% مع الضغوط التضخمية العالمية.", en: "Continued rise to 87.2% amid global inflation.", fr: "Poursuite de la hausse à 87,2%." },
+            { y: "22/23", full: "2022/2023", v: 95.7, type: "actual", ar: "قفزة كبيرة إلى 95.7% تحت وطأة الأزمة الروسية/الأوكرانية.", en: "Major spike to 95.7% amid the Russia-Ukraine crisis.", fr: "Bond à 95,7% lié à la crise russo-ukrainienne." },
+            { y: "23/24", full: "2023/2024", v: 90.1, type: "actual", ar: "تراجع رغم اضطرابات الملاحة في البحر الأحمر والعدوان على فلسطين.", en: "Decline despite Red Sea shipping disruptions and the aggression on Palestine.", fr: "Baisse malgré les perturbations en mer Rouge et l’agression contre la Palestine." },
+            { y: "24/25", full: "2024/2025", v: 82.5, type: "actual", ar: "هبوط ملحوظ بنحو 7.6 نقطة مئوية من الناتج المحلي.", en: "Notable drop of 7.6 pp of GDP.", fr: "Baisse notable de 7,6 points." },
+            { y: "25/26", full: "2025/2026", v: 81.9, type: "actual", ar: "آخر عام فعلي في السلسلة عند 81.9% قبل بدء مستهدفات البرنامج.", en: "Last actual year in the series at 81.9%.", fr: "Dernière année réelle à 81,9%." },
+            { y: "26/27", full: "2026/2027", v: 78.1, type: "target", ar: "أولى سنوات البرنامج الوطني بمستهدف خفض الدين إلى 78.1%.", en: "Year one target lowering debt to 78.1%.", fr: "Objectif de l'année 1 à 78,1%." },
+            { y: "27/28", full: "2027/2028", v: 75.2, type: "target", ar: "مستهدف تراجع تدريجي بنحو 2.9 نقطة مئوية.", en: "Targeted gradual reduction of 2.9 pp.", fr: "Réduction progressive de 2,9 points." },
+            { y: "28/29", full: "2028/2029", v: 72.2, type: "target", ar: "مواصلة المسار الهبوطي نحو 72.2% من الناتج.", en: "Continued downward path to 72.2% of GDP.", fr: "Poursuite vers 72,2% du PIB." },
+            { y: "29/30", full: "2029/2030", v: 69.5, type: "target", ar: "المستهدف النهائي لخفض إجمالي دين أجهزة الموازنة العامة إلى ما دون 70% من الناتج المحلي الإجمالي.", en: "Final target to bring general budget debt below 70% of GDP.", fr: "Objectif final sous la barre des 70% du PIB." }
+        ];
+
+        const i18n = {
+            ar: {
+                badge: "وثيقة البرنامج الوطني 2027–2030",
+                title: "إجمالي دين أجهزة الموازنة العامة (% من الناتج المحلي)",
+                subtitle: "موجات صعود وهبوط الدين بين 2016/2017 والصدمات العالمية وصولًا لمستهدف 69.5% بحلول 2029/2030",
+                tab_all: "كل المسار (14 عامًا)",
+                tab_actual: "الفعلي (2016–2026)",
+                tab_target: "المستهدف (2026–2030)",
+                tab_alert: "فوائد الدين: الرقم الغائب",
+                leg_actual: "المسار الفعلي (مُظلّل باليد)",
+                leg_target: "المستهدف (2026–2030)",
+                hint: "اختر/ي أي نقطة على الموجة للتفاصيل",
+                alert_intro: "تكتفي الوثيقة بعرض خدمة الدين كنسبة من الناتج المحلي، ولا تنشر خط أساس لمؤشر خفض فوائد الدين من 67.8% من الإيرادات العامة إلى 43.1% الذي أعلنه رئيس الوزراء، رغم أن بيانات وزارة المالية تُظهر أن الفوائد التهمت 83.4% من الإيرادات في أول سبعة أشهر من 2025/2026.",
+                alert_pm_lbl: "خط الأساس المعلن من رئيس الوزراء",
+                alert_pm_desc: "كنسبة من الإيرادات العامة (لا وجود له داخل الوثيقة).",
+                alert_mof_lbl: "الفعلي (أول 7 أشهر 2025/2026)",
+                alert_mof_desc: "وفق بيانات وزارة المالية (مقابل تقدير 74% في الموازنة).",
+                source: "المصدر: النسخة الكاملة للبرنامج الوطني للتحول الاقتصادي (2027–2030)، وزارة التخطيط والتنمية الاقتصادية والبنك المركزي، ص 34."
+            },
+            en: {
+                badge: "National Program 2027–2030",
+                title: "General Budget Gross Debt (% of GDP)",
+                subtitle: "Debt waves from 2016/2017 through global shocks toward the 69.5% target by 2029/2030",
+                tab_all: "Full Path (14 Years)",
+                tab_actual: "Actual (2016–2026)",
+                tab_target: "Target (2026–2030)",
+                tab_alert: "Interest Payments Gap",
+                leg_actual: "Actual (Hand-Hatched)",
+                leg_target: "Target (2026–2030)",
+                hint: "Select any point on the wave for details",
+                alert_intro: "The document only reports debt service as a % of GDP, omitting the PM's headline target of cutting interest payments from 67.8% to 43.1% of public revenues, even though Finance Ministry data shows interest consumed 83.4% in the first 7 months of 2025/2026.",
+                alert_pm_lbl: "PM Headline Baseline",
+                alert_pm_desc: "As % of public revenues (not found in the document).",
+                alert_mof_lbl: "Actual (First 7 Months 2025/2026)",
+                alert_mof_desc: "Finance Ministry data (vs. 74% budget estimate).",
+                source: "Source: National Economic Transformation Program (2027–2030), Ministry of Planning & CBE, p. 34."
+            },
+            fr: {
+                badge: "Programme National 2027–2030",
+                title: "Dette brute du budget général (% du PIB)",
+                subtitle: "Évolution de la dette depuis 2016/2017 vers l'objectif de 69,5% en 2029/2030",
+                tab_all: "Parcours complet (14 ans)",
+                tab_actual: "Réel (2016–2026)",
+                tab_target: "Objectif (2026–2030)",
+                tab_alert: "Écart sur les intérêts",
+                leg_actual: "Réel (Hachuré main)",
+                leg_target: "Objectif (2026–2030)",
+                hint: "Sélectionnez un point sur la courbe",
+                alert_intro: "Le document omet l'objectif annoncé par le PM de ramener les intérêts de la dette de 67,8% à 43,1% des recettes, alors qu'ils ont absorbé 83,4% des recettes sur 7 mois en 2025/2026.",
+                alert_pm_lbl: "Base annoncée par le PM",
+                alert_pm_desc: "En % des recettes publiques (absent du document).",
+                alert_mof_lbl: "Réel (7 premiers mois 2025/2026)",
+                alert_mof_desc: "Données du ministère des Finances (vs 74% estimé).",
+                source: "Source : Programme national de transformation économique (2027–2030), p. 34."
+            }
+        };
+
+        let currentLang = "ar";
+        let currentFilter = "all";
+        let selectedIndex = 13; // 2029/2030
+
+        const svg = document.getElementById("area-svg");
+        const detailBox = document.getElementById("detail-box");
+        const detailYear = document.getElementById("detail-year");
+        const detailVal = document.getElementById("detail-val");
+        const detailNote = document.getElementById("detail-note");
+        const chartWrapper = document.getElementById("chart-wrapper");
+        const alertView = document.getElementById("alert-view");
+
+        function buildSmoothPath(pts) {
+            if (!pts.length) return "";
+            let d = `M ${pts[0].x},${pts[0].y}`;
+            for (let i = 0; i < pts.length - 1; i++) {
+                const p0 = pts[i === 0 ? i : i - 1];
+                const p1 = pts[i];
+                const p2 = pts[i + 1];
+                const p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
+                const cp1x = p1.x + (p2.x - p0.x) / 6;
+                const cp1y = p1.y + (p2.y - p0.y) / 6;
+                const cp2x = p2.x - (p3.x - p1.x) / 6;
+                const cp2y = p2.y - (p3.y - p1.y) / 6;
+                d += ` C ${cp1x},${cp1y} ${cp2x},${cp2y} ${p2.x},${p2.y}`;
+            }
+            return d;
+        }
+
+        function drawAreaChart() {
+            const NS = "http://www.w3.org/2000/svg";
+            svg.innerHTML = "";
+
+            const padL = 46, padR = 26, padT = 28, padB = 46;
+            const W = 820, H = 270;
+            const chartW = W - padL - padR;
+            const chartH = H - padT - padB;
+            const minV = 62, maxV = 108;
+            const baseY = H - padB;
+
+            const getX = (i) => padL + (i / (debtData.length - 1)) * chartW;
+            const getY = (v) => padT + ((maxV - v) / (maxV - minV)) * chartH;
+
+            // Grid lines
+            [70, 80, 90, 100].forEach(tick => {
+                const y = getY(tick);
+                const line = document.createElementNS(NS, "line");
+                line.setAttribute("x1", padL);
+                line.setAttribute("x2", W - padR);
+                line.setAttribute("y1", y);
+                line.setAttribute("y2", y);
+                line.setAttribute("stroke", "var(--grid-line)");
+                line.setAttribute("stroke-dasharray", "4 4");
+                line.setAttribute("stroke-width", "1.2");
+                svg.appendChild(line);
+
+                const lbl = document.createElementNS(NS, "text");
+                lbl.setAttribute("x", padL - 8);
+                lbl.setAttribute("y", y + 4);
+                lbl.setAttribute("text-anchor", "end");
+                lbl.setAttribute("fill", "var(--text-muted)");
+                lbl.setAttribute("font-size", "12");
+                lbl.textContent = `${tick}%`;
+                svg.appendChild(lbl);
+            });
+
+            const actualPts = debtData.slice(0, 10).map((d, i) => ({ x: getX(i), y: getY(d.v) }));
+            const targetPts = debtData.slice(9).map((d, i) => ({ x: getX(i + 9), y: getY(d.v) }));
+
+            const actualLineD = buildSmoothPath(actualPts);
+            const actualAreaD = `${actualLineD} L ${actualPts[actualPts.length - 1].x},${baseY} L ${actualPts[0].x},${baseY} Z`;
+
+            const targetLineD = buildSmoothPath(targetPts);
+            const targetAreaD = `${targetLineD} L ${targetPts[targetPts.length - 1].x},${baseY} L ${targetPts[0].x},${baseY} Z`;
+
+            // Actual hatched area
+            const aArea = document.createElementNS(NS, "path");
+            aArea.setAttribute("d", actualAreaD);
+            aArea.setAttribute("fill", "url(#hatch-cyan)");
+            aArea.setAttribute("class", "area-fill");
+            aArea.style.opacity = currentFilter === "target" ? "0.18" : "1";
+            svg.appendChild(aArea);
+
+            // Target hatched area
+            const tArea = document.createElementNS(NS, "path");
+            tArea.setAttribute("d", targetAreaD);
+            tArea.setAttribute("fill", "url(#hatch-accent)");
+            tArea.setAttribute("class", "area-fill");
+            tArea.style.opacity = currentFilter === "actual" ? "0.18" : "1";
+            svg.appendChild(tArea);
+
+            // Actual stroke
+            const aPath = document.createElementNS(NS, "path");
+            aPath.setAttribute("d", actualLineD);
+            aPath.setAttribute("class", "ink-path");
+            aPath.setAttribute("stroke", "var(--cyan)");
+            aPath.setAttribute("stroke-width", "3.2");
+            aPath.style.opacity = currentFilter === "target" ? "0.2" : "1";
+            svg.appendChild(aPath);
+
+            // Target dashed stroke
+            const tPath = document.createElementNS(NS, "path");
+            tPath.setAttribute("d", targetLineD);
+            tPath.setAttribute("class", "ink-path");
+            tPath.setAttribute("stroke", "var(--accent)");
+            tPath.setAttribute("stroke-width", "3.2");
+            tPath.setAttribute("stroke-dasharray", "6 4");
+            tPath.style.opacity = currentFilter === "actual" ? "0.2" : "1";
+            svg.appendChild(tPath);
+
+            // Points & Labels
+            debtData.forEach((d, i) => {
+                const cx = getX(i);
+                const cy = getY(d.v);
+                const g = document.createElementNS(NS, "g");
+                g.setAttribute("class", "point-group");
+                if (currentFilter !== "all" && currentFilter !== "alert" && d.type !== currentFilter) {
+                    g.classList.add("dimmed");
+                }
+
+                const isSelected = i === selectedIndex;
+                const color = d.type === "actual" ? "var(--cyan)" : "var(--accent)";
+
+                if (isSelected) {
+                    const ring = document.createElementNS(NS, "circle");
+                    ring.setAttribute("cx", cx);
+                    ring.setAttribute("cy", cy);
+                    ring.setAttribute("r", "10");
+                    ring.setAttribute("fill", "none");
+                    ring.setAttribute("stroke", "var(--text-primary)");
+                    ring.setAttribute("stroke-width", "1.5");
+                    ring.setAttribute("stroke-dasharray", "3 2");
+                    g.appendChild(ring);
+                }
+
+                const dot = document.createElementNS(NS, "circle");
+                dot.setAttribute("cx", cx);
+                dot.setAttribute("cy", cy);
+                dot.setAttribute("r", isSelected ? "6" : "4.2");
+                dot.setAttribute("fill", color);
+                dot.setAttribute("stroke", "var(--border-color)");
+                dot.setAttribute("stroke-width", "1.6");
+                dot.setAttribute("class", "point-dot");
+                g.appendChild(dot);
+
+                const valTxt = document.createElementNS(NS, "text");
+                valTxt.setAttribute("x", cx);
+                valTxt.setAttribute("y", cy - 11);
+                valTxt.setAttribute("text-anchor", "middle");
+                valTxt.setAttribute("fill", isSelected ? "var(--text-primary)" : "var(--text-secondary)");
+                valTxt.setAttribute("font-size", isSelected ? "13" : "10.5");
+                valTxt.textContent = d.v.toFixed(1);
+                g.appendChild(valTxt);
+
+                const yrTxt = document.createElementNS(NS, "text");
+                yrTxt.setAttribute("x", cx);
+                yrTxt.setAttribute("y", H - 14);
+                yrTxt.setAttribute("text-anchor", "middle");
+                yrTxt.setAttribute("fill", isSelected ? "var(--text-primary)" : "var(--text-muted)");
+                yrTxt.setAttribute("font-size", "10.5");
+                yrTxt.setAttribute("transform", `rotate(-30 ${cx} ${H - 14})`);
+                yrTxt.textContent = d.y;
+                g.appendChild(yrTxt);
+
+                g.addEventListener("click", () => selectPoint(i));
+                svg.appendChild(g);
+            });
+        }
+
+        function selectPoint(idx) {
+            selectedIndex = idx;
+            const d = debtData[idx];
+            detailYear.textContent = d.full;
+            detailVal.textContent = `${d.v.toFixed(1)}%`;
+            detailNote.textContent = d[currentLang];
+            detailBox.classList.toggle("target-mode", d.type === "target");
+            drawAreaChart();
+        }
+
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentFilter = btn.dataset.filter;
+
+                if (currentFilter === "alert") {
+                    chartWrapper.style.display = "none";
+                    alertView.classList.add("active");
+                } else {
+                    chartWrapper.style.display = "block";
+                    alertView.classList.remove("active");
+                    if (currentFilter === "actual" && debtData[selectedIndex].type !== "actual") selectedIndex = 9;
+                    if (currentFilter === "target" && debtData[selectedIndex].type !== "target") selectedIndex = 13;
+                    selectPoint(selectedIndex);
+                }
+            });
+        });
+
+        function applyLanguage(lang) {
+            currentLang = i18n[lang] ? lang : "ar";
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+            const dict = i18n[currentLang];
+            document.querySelectorAll("[data-i18n]").forEach(el => {
+                const key = el.getAttribute("data-i18n");
+                if (dict[key]) el.textContent = dict[key];
+            });
+            selectPoint(selectedIndex);
+        }
+
+        const hostLang = (document.documentElement.lang || "ar").slice(0, 2).toLowerCase();
+        applyLanguage(hostLang);
+    </script>
+<script>(function(){function n(){var e=document.querySelector(".embed-container");window.parent.postMessage({type:"chartResize",height:Math.ceil(e.getBoundingClientRect().bottom+window.scrollY+6)},"*");}
+window.addEventListener("load",n);window.addEventListener("resize",n);document.addEventListener("click",function(){setTimeout(n,60);});if(window.ResizeObserver)new ResizeObserver(n).observe(document.querySelector(".embed-container"));if(document.fonts)document.fonts.ready.then(n);n();})();</script>
+</body>
+</html>

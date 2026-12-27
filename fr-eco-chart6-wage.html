@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salaire minimum | Zawia3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;1,400&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --z3-font-scale: 1;
+            --bg-wall: #F9F8F6;
+            --bg-card: #F2F3F2;
+            --text-primary: #18181B;
+            --text-secondary: #3F3F46;
+            --text-muted: #6E6E77;
+            --border-color: #27272A;
+            --accent: #D97706;
+            --accent-soft: rgba(217, 119, 6, 0.14);
+            --accent-border: rgba(217, 119, 6, 0.45);
+            --cyan: #1EA1B3;
+            --cyan-soft: rgba(30, 161, 179, 0.14);
+            --cyan-border: rgba(30, 161, 179, 0.45);
+            --ink-shadow: rgba(24, 24, 27, 0.16);
+            --tape-bg: rgba(245, 238, 220, 0.85);
+            --dot-color: rgba(24, 24, 27, 0.08);
+        }
+        html.dark, body.dark, [data-theme="dark"] {
+            --bg-wall: #121212;
+            --bg-card: #1D1D1D;
+            --text-primary: #F4F4F5;
+            --text-secondary: #D4D4D8;
+            --text-muted: #A1A1AA;
+            --border-color: #71717A;
+            --accent: #F59E0B;
+            --accent-soft: rgba(245, 158, 11, 0.16);
+            --accent-border: rgba(245, 158, 11, 0.5);
+            --cyan: #26B7C9;
+            --cyan-soft: rgba(38, 183, 201, 0.16);
+            --cyan-border: rgba(38, 183, 201, 0.5);
+            --ink-shadow: rgba(0, 0, 0, 0.55);
+            --tape-bg: rgba(65, 60, 50, 0.72);
+            --dot-color: rgba(255, 255, 255, 0.07);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]):not(.light) {
+                --bg-wall: #121212;
+                --bg-card: #1D1D1D;
+                --text-primary: #F4F4F5;
+                --text-secondary: #D4D4D8;
+                --text-muted: #A1A1AA;
+                --border-color: #71717A;
+                --accent: #F59E0B;
+                --accent-soft: rgba(245, 158, 11, 0.16);
+                --accent-border: rgba(245, 158, 11, 0.5);
+                --cyan: #26B7C9;
+                --cyan-soft: rgba(38, 183, 201, 0.16);
+                --cyan-border: rgba(38, 183, 201, 0.5);
+                --ink-shadow: rgba(0, 0, 0, 0.55);
+                --tape-bg: rgba(65, 60, 50, 0.72);
+                --dot-color: rgba(255, 255, 255, 0.07);
+            }
+        }
+
+        html[lang="ar"] *, html[lang="ar"] *::before, html[lang="ar"] *::after {
+            font-family: 'Amiri', serif !important;
+            font-weight: 400 !important;
+            box-sizing: border-box;
+        }
+        html:not([lang="ar"]) *, html:not([lang="ar"]) *::before, html:not([lang="ar"]) *::after {
+            font-family: 'Libre Baskerville', serif !important;
+            font-weight: 400 !important;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 8px;
+            background-color: transparent;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .embed-container {
+            position: relative;
+            width: 100%;
+            max-width: 920px;
+            margin: 12px auto;
+            background-color: var(--bg-wall);
+            background-image: radial-gradient(var(--dot-color) 1.2px, transparent 1.2px);
+            background-size: 16px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            box-shadow: 5px 6px 0px var(--ink-shadow);
+            padding: clamp(16px, 3vw, 28px);
+        }
+
+        .tape-strip {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%) rotate(1.1deg);
+            width: 130px;
+            height: 26px;
+            background-color: var(--tape-bg);
+            border: 1px dashed rgba(120, 110, 90, 0.35);
+            clip-path: polygon(2% 0%, 98% 4%, 100% 96%, 0% 98%);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .stamp-badge {
+            display: inline-block;
+            border: 1.5px dashed var(--accent);
+            color: var(--accent);
+            padding: 2px 10px;
+            font-size: calc(0.84rem * var(--z3-font-scale));
+            transform: rotate(-1.5deg);
+            border-radius: 4px;
+            margin-bottom: 6px;
+            background: var(--accent-soft);
+        }
+
+        .z3-title {
+            font-size: calc(clamp(1.25rem, 2.3vw, 1.6rem) * var(--z3-font-scale));
+            line-height: 1.35;
+            margin: 0 0 6px 0;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--accent);
+            display: inline-block;
+            padding-bottom: 2px;
+        }
+
+        .z3-subtitle {
+            font-size: calc(clamp(0.95rem, 1.25vw, 1.04rem) * var(--z3-font-scale));
+            line-height: 1.5;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .z3-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border-color);
+            box-shadow: 2px 3px 0px var(--ink-shadow);
+            flex-shrink: 0;
+        }
+
+        /* Tabs */
+        .tabs-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 18px 0 12px 0;
+        }
+        .tab-btn {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-color);
+            border-radius: 18px 5px 14px 6px / 6px 15px 5px 16px;
+            padding: 5px 12px;
+            font-size: calc(0.9rem * var(--z3-font-scale));
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+        .tab-btn:nth-child(odd) { transform: rotate(-1deg); }
+        .tab-btn:nth-child(even) { transform: rotate(1deg); }
+        .tab-btn:hover { transform: rotate(0deg) translateY(-2px); box-shadow: 2px 3px 0 var(--ink-shadow); }
+        .tab-btn.active {
+            background: var(--text-primary);
+            color: var(--bg-wall);
+            transform: rotate(0deg);
+            box-shadow: 3px 3px 0 var(--cyan);
+        }
+        .tab-btn.alert-tab.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 3px 3px 0 var(--border-color);
+        }
+
+        .legend-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: calc(0.88rem * var(--z3-font-scale));
+            color: var(--text-muted);
+        }
+        .leg-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 3px;
+            margin-inline-end: 5px;
+            vertical-align: middle;
+        }
+
+        /* Chart Stage */
+        .chart-stage {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px 4px 14px 5px / 5px 12px 4px 10px;
+            padding: 20px 14px 14px 14px;
+            position: relative;
+        }
+
+        .bars-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            border-inline-start: 2px solid var(--border-color);
+            padding-inline-start: 10px;
+            padding-block: 6px;
+        }
+
+        .wage-col {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: opacity 0.2s ease, transform 0.18s ease;
+        }
+        .wage-col.dimmed { opacity: 0.22; }
+        .wage-col:hover { transform: translateX(-3px); }
+        html:not([lang="ar"]) .wage-col:hover { transform: translateX(3px); }
+
+        .bar-year {
+            font-size: calc(clamp(0.82rem, 1.1vw, 0.96rem) * var(--z3-font-scale));
+            color: var(--text-muted);
+            width: 44px;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .bar-track {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .wage-bar {
+            height: 24px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 3px 7px 3px 6px / 6px 3px 7px 4px;
+            position: relative;
+            background: transparent;
+            filter: url(#ink-rough);
+            transition: all 0.2s ease;
+            z-index: 2;
+        }
+        .wage-bar::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 4px 6px 3px 6px / 6px 3px 6px 4px;
+            transform: translate(3px, 2px) rotate(0.4deg);
+            z-index: -1;
+            opacity: 0.9;
+        }
+        .wage-bar.actual::before {
+            background-color: var(--cyan);
+            background-image: repeating-linear-gradient(
+                -50deg,
+                transparent,
+                transparent 4px,
+                rgba(255,255,255,0.18) 4px,
+                rgba(255,255,255,0.18) 6px
+            );
+        }
+        .wage-bar.target::before {
+            background-color: var(--accent);
+            background-image: repeating-linear-gradient(
+                -42deg,
+                transparent,
+                transparent 4px,
+                rgba(255,255,255,0.22) 4px,
+                rgba(255,255,255,0.22) 7px
+            );
+        }
+        .wage-bar.selected {
+            box-shadow: 0 0 0 2px var(--bg-wall), 0 0 0 3.5px var(--text-primary);
+        }
+
+        .wage-val {
+            font-size: calc(clamp(0.8rem, 1.05vw, 0.95rem) * var(--z3-font-scale));
+            color: var(--text-primary);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* Sticky Detail Box */
+        .detail-box {
+            margin-top: 14px;
+            background: var(--bg-wall);
+            border: 1.5px solid var(--border-color);
+            border-inline-start: 4px solid var(--cyan);
+            border-radius: 6px 14px 5px 12px;
+            padding: 12px 16px;
+            box-shadow: 3px 4px 0px var(--ink-shadow);
+        }
+        .detail-box.target-mode {
+            border-inline-start-color: var(--accent);
+        }
+        .detail-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        .detail-num {
+            font-size: calc(1.45rem * var(--z3-font-scale));
+            color: var(--cyan);
+        }
+        .detail-box.target-mode .detail-num {
+            color: var(--accent);
+        }
+        .detail-text {
+            font-size: calc(1rem * var(--z3-font-scale));
+            line-height: 1.55;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* Alert View */
+        .alert-view { display: none; }
+        .alert-view.active { display: block; }
+        .alert-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-top: 12px;
+        }
+        .alert-card {
+            background: var(--bg-wall);
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px 4px 12px 4px;
+            padding: 14px;
+            box-shadow: 3px 4px 0 var(--ink-shadow);
+        }
+        .alert-big {
+            font-size: calc(2.1rem * var(--z3-font-scale));
+            line-height: 1.1;
+            margin: 4px 0;
+        }
+
+        .z3-footer {
+            margin-top: 14px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border-color);
+            font-size: calc(0.86rem * var(--z3-font-scale));
+            color: var(--text-muted);
+        }
+    svg text{direction:ltr} @media(max-width:480px){.line-svg text,.area-svg text{font-size:19px}}
+    </style>
+</head>
+<body>
+
+    <!-- SVG Ink Filter -->
+    <svg width="0" height="0" style="position:absolute;">
+        <defs>
+            <filter id="ink-rough">
+                <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+        </defs>
+    </svg>
+
+    <div class="embed-container">
+        <div class="tape-strip"></div>
+
+        <!-- Header -->
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
+            <div>
+                <div class="stamp-badge" data-i18n="badge">وثيقة البرنامج الوطني 2027–2030</div>
+                <h2 class="z3-title" data-i18n="title">الحد الأدنى للأجور للدرجة السادسة (جنيه مصري)</h2>
+                <p class="z3-subtitle" data-i18n="subtitle">رحلة الصعود من 1200 جنيه عام 2014 إلى مستهدف 15000 جنيه في 2030 دون إعلان التكلفة السنوية</p>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs-row">
+            <button class="tab-btn active" data-filter="all" data-i18n="tab_all">كل المسار (2014–2030)</button>
+            <button class="tab-btn" data-filter="actual" data-i18n="tab_actual">الفعلي (2014–2026)</button>
+            <button class="tab-btn" data-filter="target" data-i18n="tab_target">مستهدف 2030</button>
+            <button class="tab-btn alert-tab" data-filter="alert" data-i18n="tab_alert">الزيادة الاسمية أم الحقيقية؟</button>
+        </div>
+
+        <!-- Chart View -->
+        <div id="chart-wrapper">
+            <div class="legend-row">
+                <div>
+                    <span style="margin-inline-end:12px;"><span class="leg-dot" style="background:var(--cyan);"></span><span data-i18n="leg_actual">الحد الأدنى الفعلي</span></span>
+                    <span><span class="leg-dot" style="background:var(--accent);"></span><span data-i18n="leg_target">مستهدف 2030</span></span>
+                </div>
+                <span data-i18n="hint">اختر/ي أي عمود للتفاصيل</span>
+            </div>
+
+            <div class="chart-stage">
+                <div class="bars-grid" id="bars-grid"></div>
+            </div>
+
+            <div class="detail-box target-mode" id="detail-box">
+                <div class="detail-header">
+                    <strong id="detail-year" style="font-size:calc(1.15rem * var(--z3-font-scale));">2030</strong>
+                    <span class="detail-num" id="detail-val">15,000 جنيه</span>
+                </div>
+                <p class="detail-text" id="detail-note">المستهدف النهائي بزيادة اسمية 87.5% عن عام 2026، لكن الوثيقة لا تتضمن تقديرًا لتكلفتها السنوية أو مصدر تمويلها.</p>
+            </div>
+        </div>
+
+        <!-- Alert View -->
+        <div class="alert-view" id="alert-view">
+            <div class="chart-stage" style="padding:16px;">
+                <p class="detail-text" data-i18n="alert_intro">
+                    يستهدف البرنامج رفع الحد الأدنى من 8000 جنيه إلى 15000 جنيه بحلول 2029/2030 (ص 192). وبافتراض تثبيت التضخم عند 5% سنويًا على مدى السنوات الأربع، تتقلص الزيادة الحقيقية مقارنة بالاسمية.
+                </p>
+                <div class="alert-cards">
+                    <div class="alert-card" style="border-inline-start: 4px solid var(--accent);">
+                        <div class="z3-subtitle" data-i18n="alert_nom_lbl">الزيادة الاسمية (2026–2030)</div>
+                        <div class="alert-big" style="color:var(--accent);">87,5%</div>
+                        <p class="detail-text" data-i18n="alert_nom_desc">من 8000 جنيه إلى 15000 جنيه دون احتساب أثر التضخم.</p>
+                    </div>
+                    <div class="alert-card" style="border-inline-start: 4px solid var(--cyan);">
+                        <div class="z3-subtitle" data-i18n="alert_real_lbl">الزيادة الحقيقية التقديرية</div>
+                        <div class="alert-big" style="color:var(--cyan);">~54%</div>
+                        <p class="detail-text" data-i18n="alert_real_desc">بافتراض تضخم ثابت 5% سنويًا (1.875 ÷ 1.2155).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="z3-footer" data-i18n="source">
+            المصدر: النسخة الكاملة للبرنامج الوطني للتحول الاقتصادي (2027–2030)، وزارة التخطيط والتنمية الاقتصادية والبنك المركزي، ص 192.
+        </div>
+    </div>
+
+    <script>
+        const wageData = [
+            { y: "2014", v: 1200, type: "actual", ar: "نقطة البداية في السلسلة عند 1200 جنيه شهريًا للدرجة السادسة.", en: "Starting point of the series at EGP 1,200/month.", fr: "Point de départ de la série à 1 200 EGP/mois." },
+            { y: "2019", v: 2000, type: "actual", ar: "رفع الحد الأدنى للأجور إلى 2000 جنيه بعد خمس سنوات.", en: "Raised to EGP 2,000 after five years.", fr: "Porté à 2 000 EGP après cinq ans." },
+            { y: "2021", v: 2400, type: "actual", ar: "وصول الحد الأدنى إلى 2400 جنيه (ضعف قيمة 2014).", en: "Reached EGP 2,400 (2× the 2014 level).", fr: "Atteint 2 400 EGP (2× le niveau de 2014)." },
+            { y: "2022", v: 3000, type: "actual", ar: "رفع الحد الأدنى إلى 3000 جنيه وسط موجة التضخم العالمية.", en: "Increased to EGP 3,000 amid global inflation.", fr: "Porté à 3 000 EGP face à l'inflation mondiale." },
+            { y: "2023", v: 4000, type: "actual", ar: "زيادة إضافية إلى 4000 جنيه لمواكبة ارتفاع الأسعار.", en: "Further hike to EGP 4,000 amid rising prices.", fr: "Nouvelle hausse à 4 000 EGP." },
+            { y: "2024", v: 6000, type: "actual", ar: "قفزة بـ 2000 جنيه دفعة واحدة ليصل إلى 6000 جنيه.", en: "EGP 2,000 jump to reach EGP 6,000.", fr: "Bond de 2 000 EGP pour atteindre 6 000 EGP." },
+            { y: "2025", v: 7000, type: "actual", ar: "رفع الحد الأدنى إلى 7000 جنيه شهريًا.", en: "Minimum wage raised to EGP 7,000/month.", fr: "Salaire minimum relevé à 7 000 EGP." },
+            { y: "2026", v: 8000, type: "actual", ar: "خط الأساس الحالي عند 8000 جنيه (نحو 4× قيمة 2021).", en: "Current baseline at EGP 8,000 (~4× 2021 level).", fr: "Base actuelle à 8 000 EGP (~4× 2021)." },
+            { y: "2030", v: 15000, type: "target", ar: "المستهدف النهائي بزيادة اسمية 87.5% عن عام 2026، لكن الوثيقة لا تتضمن تقديرًا لتكلفتها السنوية أو مصدر تمويلها.", en: "Final target (+87.5% nominal vs. 2026), with no annual cost or funding source disclosed.", fr: "Objectif final (+87,5% nominal), sans coût annuel annoncé." }
+        ];
+
+        const i18n = {
+            ar: {
+                badge: "وثيقة البرنامج الوطني 2027–2030",
+                title: "الحد الأدنى للأجور للدرجة السادسة (جنيه مصري)",
+                subtitle: "رحلة الصعود من 1200 جنيه عام 2014 إلى مستهدف 15000 جنيه في 2030 دون إعلان التكلفة السنوية",
+                tab_all: "كل المسار (2014–2030)",
+                tab_actual: "الفعلي (2014–2026)",
+                tab_target: "مستهدف 2030",
+                tab_alert: "الزيادة الاسمية أم الحقيقية؟",
+                leg_actual: "الحد الأدنى الفعلي",
+                leg_target: "مستهدف 2030",
+                hint: "اختر/ي أي عمود للتفاصيل",
+                unit: "جنيه",
+                alert_intro: "يستهدف البرنامج رفع الحد الأدنى من 8000 جنيه إلى 15000 جنيه بحلول 2029/2030 (ص 192). وبافتراض تثبيت التضخم عند 5% سنويًا على مدى السنوات الأربع، تتقلص الزيادة الحقيقية مقارنة بالاسمية.",
+                alert_nom_lbl: "الزيادة الاسمية (2026–2030)",
+                alert_nom_desc: "من 8000 جنيه إلى 15000 جنيه دون احتساب أثر التضخم.",
+                alert_real_lbl: "الزيادة الحقيقية التقديرية",
+                alert_real_desc: "بافتراض تضخم ثابت 5% سنويًا (1.875 ÷ 1.2155).",
+                source: "المصدر: النسخة الكاملة للبرنامج الوطني للتحول الاقتصادي (2027–2030)، وزارة التخطيط والتنمية الاقتصادية والبنك المركزي، ص 192."
+            },
+            en: {
+                badge: "National Program 2027–2030",
+                title: "Minimum Wage, Grade 6 (EGP)",
+                subtitle: "Climbing from EGP 1,200 in 2014 to a target of EGP 15,000 in 2030 with no disclosed annual cost",
+                tab_all: "Full Path (2014–2030)",
+                tab_actual: "Actual (2014–2026)",
+                tab_target: "2030 Target",
+                tab_alert: "Nominal vs. Real?",
+                leg_actual: "Actual Minimum Wage",
+                leg_target: "2030 Target",
+                hint: "Select any bar for details",
+                unit: "EGP",
+                alert_intro: "The program targets raising the minimum wage from EGP 8,000 to 15,000 by 2029/2030 (p. 192). Assuming 5% annual inflation over four years, the real increase is significantly lower than the nominal headline.",
+                alert_nom_lbl: "Nominal Increase (2026–2030)",
+                alert_nom_desc: "From EGP 8,000 to 15,000 without adjusting for inflation.",
+                alert_real_lbl: "Estimated Real Increase",
+                alert_real_desc: "Assuming constant 5% annual inflation (1.875 ÷ 1.2155).",
+                source: "Source: National Economic Transformation Program (2027–2030), Ministry of Planning & CBE, p. 192."
+            },
+            fr: {
+                badge: "Programme National 2027–2030",
+                title: "Salaire minimum, grade 6 (EGP)",
+                subtitle: "De 1 200 EGP en 2014 à un objectif de 15 000 EGP en 2030 sans coût annuel annoncé",
+                tab_all: "Parcours complet (2014–2030)",
+                tab_actual: "Réel (2014–2026)",
+                tab_target: "Objectif 2030",
+                tab_alert: "Nominal vs Réel ?",
+                leg_actual: "Salaire minimum réel",
+                leg_target: "Objectif 2030",
+                hint: "Sélectionnez une barre",
+                unit: "EGP",
+                alert_intro: "Le programme vise 15 000 EGP d'ici 2029/2030 (p. 192). Avec une inflation constante de 5% par an, la hausse réelle est nettement inférieure au chiffre nominal.",
+                alert_nom_lbl: "Hausse nominale (2026–2030)",
+                alert_nom_desc: "De 8 000 à 15 000 EGP sans ajustement à l'inflation.",
+                alert_real_lbl: "Hausse réelle estimée",
+                alert_real_desc: "Avec une inflation de 5%/an (1,875 ÷ 1,2155).",
+                source: "Source : Programme national de transformation économique (2027–2030), p. 192."
+            }
+        };
+
+        let currentLang = "ar";
+        let currentFilter = "all";
+        let selectedIndex = 8; // 2030
+
+        const grid = document.getElementById("bars-grid");
+        const detailBox = document.getElementById("detail-box");
+        const detailYear = document.getElementById("detail-year");
+        const detailVal = document.getElementById("detail-val");
+        const detailNote = document.getElementById("detail-note");
+        const chartWrapper = document.getElementById("chart-wrapper");
+        const alertView = document.getElementById("alert-view");
+
+        function renderBars() {
+            grid.innerHTML = "";
+            const maxVal = 15500;
+            wageData.forEach((d, idx) => {
+                const col = document.createElement("div");
+                col.className = "wage-col";
+                if (currentFilter !== "all" && currentFilter !== "alert" && d.type !== currentFilter) {
+                    col.classList.add("dimmed");
+                }
+
+                const yearSpan = document.createElement("span");
+                yearSpan.className = "bar-year";
+                yearSpan.textContent = d.y;
+
+                const track = document.createElement("div");
+                track.className = "bar-track";
+
+                const bar = document.createElement("div");
+                bar.className = `wage-bar ${d.type}` + (idx === selectedIndex ? " selected" : "");
+                bar.style.width = `${Math.max(5, (d.v / maxVal) * 82)}%`;
+
+                const valSpan = document.createElement("span");
+                valSpan.className = "wage-val";
+                valSpan.textContent = d.v.toLocaleString("fr-FR");
+
+                track.appendChild(bar);
+                track.appendChild(valSpan);
+
+                col.appendChild(yearSpan);
+                col.appendChild(track);
+
+                col.addEventListener("click", () => selectBar(idx));
+                grid.appendChild(col);
+            });
+        }
+
+        function selectBar(idx) {
+            selectedIndex = idx;
+            const d = wageData[idx];
+            detailYear.textContent = d.y;
+            detailVal.textContent = `${d.v.toLocaleString("fr-FR")} ${i18n[currentLang].unit}`;
+            detailNote.textContent = d[currentLang];
+            detailBox.classList.toggle("target-mode", d.type === "target");
+            renderBars();
+        }
+
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentFilter = btn.dataset.filter;
+
+                if (currentFilter === "alert") {
+                    chartWrapper.style.display = "none";
+                    alertView.classList.add("active");
+                } else {
+                    chartWrapper.style.display = "block";
+                    alertView.classList.remove("active");
+                    if (currentFilter === "actual" && wageData[selectedIndex].type !== "actual") selectedIndex = 7;
+                    if (currentFilter === "target") selectedIndex = 8;
+                    selectBar(selectedIndex);
+                }
+            });
+        });
+
+        function applyLanguage(lang) {
+            currentLang = i18n[lang] ? lang : "ar";
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+            const dict = i18n[currentLang];
+            document.querySelectorAll("[data-i18n]").forEach(el => {
+                const key = el.getAttribute("data-i18n");
+                if (dict[key]) el.textContent = dict[key];
+            });
+            selectBar(selectedIndex);
+        }
+
+        const hostLang = (document.documentElement.lang || "ar").slice(0, 2).toLowerCase();
+        applyLanguage(hostLang);
+    </script>
+<script>(function(){function n(){var e=document.querySelector(".embed-container");window.parent.postMessage({type:"chartResize",height:Math.ceil(e.getBoundingClientRect().bottom+window.scrollY+6)},"*");}
+window.addEventListener("load",n);window.addEventListener("resize",n);document.addEventListener("click",function(){setTimeout(n,60);});if(window.ResizeObserver)new ResizeObserver(n).observe(document.querySelector(".embed-container"));if(document.fonts)document.fonts.ready.then(n);n();})();</script>
+</body>
+</html>

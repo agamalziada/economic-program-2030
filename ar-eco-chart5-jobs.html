@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>معدل البطالة (%) | زاوية ثالثة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;1,400&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --z3-font-scale: 1;
+            --bg-wall: #F9F8F6;
+            --bg-card: #F2F3F2;
+            --text-primary: #18181B;
+            --text-secondary: #3F3F46;
+            --text-muted: #6E6E77;
+            --border-color: #27272A;
+            --accent: #D97706;
+            --accent-soft: rgba(217, 119, 6, 0.14);
+            --accent-border: rgba(217, 119, 6, 0.45);
+            --cyan: #1EA1B3;
+            --cyan-soft: rgba(30, 161, 179, 0.14);
+            --cyan-border: rgba(30, 161, 179, 0.45);
+            --ink-shadow: rgba(24, 24, 27, 0.16);
+            --tape-bg: rgba(245, 238, 220, 0.85);
+            --dot-color: rgba(24, 24, 27, 0.08);
+            --grid-line: rgba(39, 39, 42, 0.12);
+        }
+        html.dark, body.dark, [data-theme="dark"] {
+            --bg-wall: #121212;
+            --bg-card: #1D1D1D;
+            --text-primary: #F4F4F5;
+            --text-secondary: #D4D4D8;
+            --text-muted: #A1A1AA;
+            --border-color: #71717A;
+            --accent: #F59E0B;
+            --accent-soft: rgba(245, 158, 11, 0.16);
+            --accent-border: rgba(245, 158, 11, 0.5);
+            --cyan: #26B7C9;
+            --cyan-soft: rgba(38, 183, 201, 0.16);
+            --cyan-border: rgba(38, 183, 201, 0.5);
+            --ink-shadow: rgba(0, 0, 0, 0.55);
+            --tape-bg: rgba(65, 60, 50, 0.72);
+            --dot-color: rgba(255, 255, 255, 0.07);
+            --grid-line: rgba(255, 255, 255, 0.1);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]):not(.light) {
+                --bg-wall: #121212;
+                --bg-card: #1D1D1D;
+                --text-primary: #F4F4F5;
+                --text-secondary: #D4D4D8;
+                --text-muted: #A1A1AA;
+                --border-color: #71717A;
+                --accent: #F59E0B;
+                --accent-soft: rgba(245, 158, 11, 0.16);
+                --accent-border: rgba(245, 158, 11, 0.5);
+                --cyan: #26B7C9;
+                --cyan-soft: rgba(38, 183, 201, 0.16);
+                --cyan-border: rgba(38, 183, 201, 0.5);
+                --ink-shadow: rgba(0, 0, 0, 0.55);
+                --tape-bg: rgba(65, 60, 50, 0.72);
+                --dot-color: rgba(255, 255, 255, 0.07);
+                --grid-line: rgba(255, 255, 255, 0.1);
+            }
+        }
+
+        html[lang="ar"] *, html[lang="ar"] *::before, html[lang="ar"] *::after {
+            font-family: 'Amiri', serif !important;
+            font-weight: 400 !important;
+            box-sizing: border-box;
+        }
+        html:not([lang="ar"]) *, html:not([lang="ar"]) *::before, html:not([lang="ar"]) *::after {
+            font-family: 'Libre Baskerville', serif !important;
+            font-weight: 400 !important;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 8px;
+            background-color: transparent;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .embed-container {
+            position: relative;
+            width: 100%;
+            max-width: 920px;
+            margin: 12px auto;
+            background-color: var(--bg-wall);
+            background-image: radial-gradient(var(--dot-color) 1.2px, transparent 1.2px);
+            background-size: 16px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            box-shadow: 5px 6px 0px var(--ink-shadow);
+            padding: clamp(16px, 3vw, 28px);
+        }
+
+        .tape-strip {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%) rotate(1.2deg);
+            width: 130px;
+            height: 26px;
+            background-color: var(--tape-bg);
+            border: 1px dashed rgba(120, 110, 90, 0.35);
+            clip-path: polygon(2% 0%, 98% 4%, 100% 96%, 0% 98%);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .stamp-badge {
+            display: inline-block;
+            border: 1.5px dashed var(--accent);
+            color: var(--accent);
+            padding: 2px 10px;
+            font-size: calc(0.84rem * var(--z3-font-scale));
+            transform: rotate(-1.8deg);
+            border-radius: 4px;
+            margin-bottom: 6px;
+            background: var(--accent-soft);
+        }
+
+        .z3-title {
+            font-size: calc(clamp(1.3rem, 2.4vw, 1.65rem) * var(--z3-font-scale));
+            line-height: 1.35;
+            margin: 0 0 6px 0;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--cyan);
+            display: inline-block;
+            padding-bottom: 2px;
+        }
+
+        .z3-subtitle {
+            font-size: calc(clamp(0.95rem, 1.3vw, 1.05rem) * var(--z3-font-scale));
+            line-height: 1.5;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .z3-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border-color);
+            box-shadow: 2px 3px 0px var(--ink-shadow);
+            flex-shrink: 0;
+        }
+
+        /* Tabs */
+        .tabs-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 18px 0 12px 0;
+        }
+        .tab-btn {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-color);
+            border-radius: 18px 5px 14px 6px / 6px 15px 5px 16px;
+            padding: 5px 12px;
+            font-size: calc(0.9rem * var(--z3-font-scale));
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+        .tab-btn:nth-child(odd) { transform: rotate(-1deg); }
+        .tab-btn:nth-child(even) { transform: rotate(1deg); }
+        .tab-btn:hover { transform: rotate(0deg) translateY(-2px); box-shadow: 2px 3px 0 var(--ink-shadow); }
+        .tab-btn.active {
+            background: var(--text-primary);
+            color: var(--bg-wall);
+            transform: rotate(0deg);
+            box-shadow: 3px 3px 0 var(--cyan);
+        }
+        .tab-btn.alert-tab.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 3px 3px 0 var(--border-color);
+        }
+
+        .legend-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: calc(0.88rem * var(--z3-font-scale));
+            color: var(--text-muted);
+        }
+        .leg-line {
+            display: inline-block;
+            width: 18px;
+            height: 4px;
+            border-radius: 2px;
+            margin-inline-end: 6px;
+            vertical-align: middle;
+        }
+
+        /* Line Chart Stage */
+        .chart-stage {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px 4px 14px 5px / 5px 12px 4px 10px;
+            padding: 10px 8px 6px 8px;
+            position: relative;
+        }
+
+        .line-svg {
+            width: 100%;
+            height: auto;
+            display: block;
+            overflow: visible;
+        }
+
+        .hand-line {
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            filter: url(#ink-rough);
+        }
+
+        .point-group {
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+        }
+        .point-group.dimmed { opacity: 0.2; }
+        .point-dot {
+            transition: r 0.18s ease, stroke-width 0.18s ease;
+            filter: url(#ink-rough);
+        }
+        .point-group:hover .point-dot { r: 7; }
+
+        /* Sticky Detail Box */
+        .detail-box {
+            margin-top: 14px;
+            background: var(--bg-wall);
+            border: 1.5px solid var(--border-color);
+            border-inline-start: 4px solid var(--cyan);
+            border-radius: 6px 14px 5px 12px;
+            padding: 12px 16px;
+            box-shadow: 3px 4px 0px var(--ink-shadow);
+        }
+        .detail-box.target-mode {
+            border-inline-start-color: var(--accent);
+        }
+        .detail-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        .detail-num {
+            font-size: calc(1.5rem * var(--z3-font-scale));
+            color: var(--cyan);
+        }
+        .detail-box.target-mode .detail-num {
+            color: var(--accent);
+        }
+        .detail-text {
+            font-size: calc(1rem * var(--z3-font-scale));
+            line-height: 1.55;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* Alert View */
+        .alert-view { display: none; }
+        .alert-view.active { display: block; }
+        .alert-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-top: 12px;
+        }
+        .alert-card {
+            background: var(--bg-wall);
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px 4px 12px 4px;
+            padding: 14px;
+            box-shadow: 3px 4px 0 var(--ink-shadow);
+        }
+        .alert-big {
+            font-size: calc(2.1rem * var(--z3-font-scale));
+            line-height: 1.1;
+            margin: 4px 0;
+        }
+
+        .z3-footer {
+            margin-top: 14px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border-color);
+            font-size: calc(0.86rem * var(--z3-font-scale));
+            color: var(--text-muted);
+        }
+    svg text{direction:ltr} @media(max-width:480px){.line-svg text,.area-svg text{font-size:19px}}
+    </style>
+</head>
+<body>
+
+    <!-- SVG Ink Filter -->
+    <svg width="0" height="0" style="position:absolute;">
+        <defs>
+            <filter id="ink-rough">
+                <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.9" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+        </defs>
+    </svg>
+
+    <div class="embed-container">
+        <div class="tape-strip"></div>
+
+        <!-- Header -->
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
+            <div>
+                <div class="stamp-badge" data-i18n="badge">وثيقة البرنامج الوطني 2027–2030</div>
+                <h2 class="z3-title" data-i18n="title">معدل البطالة (%)</h2>
+                <p class="z3-subtitle" data-i18n="subtitle">مسار التراجع منذ 2013/2014، وارتفاع متوقع في أول سنة للبرنامج قبل الهبوط إلى 5.5% في 2029/2030</p>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs-row">
+            <button class="tab-btn active" data-filter="all" data-i18n="tab_all">كل المسار (17 عامًا)</button>
+            <button class="tab-btn" data-filter="actual" data-i18n="tab_actual">الفعلي (2013–2026)</button>
+            <button class="tab-btn" data-filter="target" data-i18n="tab_target">المستهدف (2026–2030)</button>
+            <button class="tab-btn alert-tab" data-filter="alert" data-i18n="tab_alert">مفارقة نقطة البداية</button>
+        </div>
+
+        <!-- Chart View -->
+        <div id="chart-wrapper">
+            <div class="legend-row">
+                <div>
+                    <span style="margin-inline-end:12px;"><span class="leg-line" style="background:var(--cyan);"></span><span data-i18n="leg_actual">معدل فعلي</span></span>
+                    <span><span class="leg-line" style="background:var(--accent);"></span><span data-i18n="leg_target">مستهدف البرنامج الوطني</span></span>
+                </div>
+                <span data-i18n="hint">اختر/ي أي نقطة على الخط للتفاصيل</span>
+            </div>
+
+            <div class="chart-stage">
+                <svg id="line-svg" class="line-svg" viewBox="0 0 820 265" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+
+            <div class="detail-box" id="detail-box">
+                <div class="detail-header">
+                    <strong id="detail-year" style="font-size:calc(1.15rem * var(--z3-font-scale));">2026/2027</strong>
+                    <span class="detail-num" id="detail-val">6.1%</span>
+                </div>
+                <p class="detail-text" id="detail-note">يرتفع معدل البطالة في أول سنة من البرنامج مقارنةً بخط الأساس (5.8%) قبل أن يبدأ بالتراجع.</p>
+            </div>
+        </div>
+
+        <!-- Baseline Alert View -->
+        <div class="alert-view" id="alert-view">
+            <div class="chart-stage" style="padding:16px;">
+                <p class="detail-text" data-i18n="alert_intro">
+                    يفترض البرنامج خط أساس للبطالة عند 5.8% في 2025/2026، ثم يرتفع إلى 6.1% في أول سنة، لكن بيانات «التعبئة والإحصاء» المعلنة في 18 نوفمبر 2026 تُظهر أن البطالة ارتفعت بالفعل إلى 6.0% في الربع الثالث من 2026.
+                </p>
+                <div class="alert-cards">
+                    <div class="alert-card" style="border-inline-start: 4px solid var(--cyan);">
+                        <div class="z3-subtitle" data-i18n="alert_base_lbl">خط الأساس في الوثيقة (2025/2026)</div>
+                        <div class="alert-big" style="color:var(--cyan);">5.8%</div>
+                        <p class="detail-text" data-i18n="alert_base_desc">الرقم الذي بُنيت عليه توقعات الهبوط التدريجي إلى 5.5% بحلول 2030.</p>
+                    </div>
+                    <div class="alert-card" style="border-inline-start: 4px solid var(--accent);">
+                        <div class="z3-subtitle" data-i18n="alert_real_lbl">الربع الثالث 2026 (التعبئة والإحصاء)</div>
+                        <div class="alert-big" style="color:var(--accent);">6.0%</div>
+                        <p class="detail-text" data-i18n="alert_real_desc">أعلى بـ 0.2 نقطة مئوية من الربع الثاني، وأعلى من نقطة بداية البرنامج.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="z3-footer" data-i18n="source">
+            المصدر: البرنامج الوطني للتحول الاقتصادي (2027–2030)، ص 31، نقلًا عن الجهاز المركزي للتعبئة العامة والإحصاء.
+        </div>
+    </div>
+
+    <script>
+        const uData = [
+            { y: "13/14", full: "2013/2014", v: 13.3, type: "actual", ar: "ذروة معدل البطالة في السلسلة الزمنية عند 13.3%.", en: "Peak unemployment rate in the series at 13.3%.", fr: "Pic du chômage de la série à 13,3%." },
+            { y: "14/15", full: "2014/2015", v: 12.7, type: "actual", ar: "تراجع تدريجي طفيف بواقع 0.6 نقطة مئوية.", en: "Slight gradual decline of 0.6 percentage points.", fr: "Légère baisse de 0,6 point." },
+            { y: "15/16", full: "2015/2016", v: 12.5, type: "actual", ar: "استمرار التراجع البطيء لمعدل البطالة.", en: "Continued slow decline in unemployment.", fr: "Poursuite de la baisse lente." },
+            { y: "16/17", full: "2016/2017", v: 12.0, type: "actual", ar: "وصول المعدل إلى 12.0% في عام بدء الإصلاح الاقتصادي.", en: "Rate reached 12.0% as economic reforms began.", fr: "Le taux atteint 12,0%." },
+            { y: "17/18", full: "2017/2018", v: 9.9, type: "actual", ar: "هبوط ملحوظ دون حاجز الـ 10% لأول مرة في السلسلة.", en: "Notable drop below 10% for the first time in the series.", fr: "Baisse notable sous les 10%." },
+            { y: "18/19", full: "2018/2019", v: 7.5, type: "actual", ar: "انخفاض حاد بنحو 2.4 نقطة مئوية عن العام السابق.", en: "Sharp drop of 2.4 pp from the previous year.", fr: "Forte baisse de 2,4 points." },
+            { y: "19/20", full: "2019/2020", v: 9.6, type: "actual", ar: "قفزة مؤقتة نتيجة تداعيات جائحة فيروس كورونا وإغلاقاتها.", en: "Temporary spike due to the COVID-19 pandemic.", fr: "Hausse temporaire liée au COVID-19." },
+            { y: "20/21", full: "2020/2021", v: 7.3, type: "actual", ar: "عودة الهبوط السريع مع تخفيف قيود الجائحة.", en: "Rapid decline resumed as restrictions eased.", fr: "Reprise de la baisse rapide." },
+            { y: "21/22", full: "2021/2022", v: 7.2, type: "actual", ar: "استقرار نسبي لمعدل البطالة حول 7.2%.", en: "Relative stability around 7.2%.", fr: "Stabilité relative autour de 7,2%." },
+            { y: "22/23", full: "2022/2023", v: 7.0, type: "actual", ar: "تراجع طفيف إلى 7.0% رغم الأزمات الاقتصادية العالمية.", en: "Slight dip to 7.0% despite global crises.", fr: "Léger recul à 7,0%." },
+            { y: "23/24", full: "2023/2024", v: 6.5, type: "actual", ar: "انخفاض بنصف نقطة مئوية إلى 6.5%.", en: "Drop of 0.5 pp to 6.5%.", fr: "Baisse de 0,5 point à 6,5%." },
+            { y: "24/25", full: "2024/2025", v: 6.1, type: "actual", ar: "استمرار التراجع المسجل رسميًا إلى 6.1%.", en: "Continued official decline to 6.1%.", fr: "Baisse continue à 6,1%." },
+            { y: "25/26", full: "2025/2026", v: 5.8, type: "actual", ar: "خط الأساس في الوثيقة (الربع الثالث 2026 سجل 6.0% فعليًا).", en: "Document baseline (Q3 2026 actually hit 6.0%).", fr: "Base de référence (T3 2026 à 6,0%)." },
+            { y: "26/27", full: "2026/2027", v: 6.1, type: "target", ar: "يرتفع معدل البطالة في أول سنة من البرنامج قبل أن يبدأ بالتراجع.", en: "Unemployment rises in year one before declining.", fr: "Le chômage augmente en année 1 avant de baisser." },
+            { y: "27/28", full: "2027/2028", v: 6.0, type: "target", ar: "بداية المسار الهبوطي المستهدف عند 6.0%.", en: "Start of the targeted downward path at 6.0%.", fr: "Début de la baisse ciblée à 6,0%." },
+            { y: "28/29", full: "2028/2029", v: 5.9, type: "target", ar: "تراجع إضافي طفيف بنحو 0.1 نقطة مئوية.", en: "Slight further decline of 0.1 pp.", fr: "Léger recul supplémentaire de 0,1 point." },
+            { y: "29/30", full: "2029/2030", v: 5.5, type: "target", ar: "المستهدف النهائي للبرنامج مع إضافة نحو 3 ملايين فرصة عمل.", en: "Final program target adding ~3 million jobs.", fr: "Objectif final avec ~3 millions d'emplois." }
+        ];
+
+        const i18n = {
+            ar: {
+                badge: "وثيقة البرنامج الوطني 2027–2030",
+                title: "معدل البطالة (%)",
+                subtitle: "مسار التراجع منذ 2013/2014، وارتفاع متوقع في أول سنة للبرنامج قبل الهبوط إلى 5.5% في 2029/2030",
+                tab_all: "كل المسار (17 عامًا)",
+                tab_actual: "الفعلي (2013–2026)",
+                tab_target: "المستهدف (2026–2030)",
+                tab_alert: "مفارقة نقطة البداية",
+                leg_actual: "معدل فعلي",
+                leg_target: "مستهدف البرنامج الوطني",
+                hint: "اختر/ي أي نقطة على الخط للتفاصيل",
+                alert_intro: "يفترض البرنامج خط أساس للبطالة عند 5.8% في 2025/2026، ثم يرتفع إلى 6.1% في أول سنة، لكن بيانات «التعبئة والإحصاء» المعلنة في 18 نوفمبر 2026 تُظهر أن البطالة ارتفعت بالفعل إلى 6.0% في الربع الثالث من 2026.",
+                alert_base_lbl: "خط الأساس في الوثيقة (2025/2026)",
+                alert_base_desc: "الرقم الذي بُنيت عليه توقعات الهبوط التدريجي إلى 5.5% بحلول 2030.",
+                alert_real_lbl: "الربع الثالث 2026 (التعبئة والإحصاء)",
+                alert_real_desc: "أعلى بـ 0.2 نقطة مئوية من الربع الثاني، وأعلى من نقطة بداية البرنامج.",
+                source: "المصدر: البرنامج الوطني للتحول الاقتصادي (2027–2030)، ص 31، نقلًا عن الجهاز المركزي للتعبئة العامة والإحصاء."
+            },
+            en: {
+                badge: "National Program 2027–2030",
+                title: "Unemployment Rate (%)",
+                subtitle: "Declining path since 2013/2014, with an expected uptick in year one before reaching 5.5% in 2029/2030",
+                tab_all: "Full Path (17 Years)",
+                tab_actual: "Actual (2013–2026)",
+                tab_target: "Target (2026–2030)",
+                tab_alert: "Baseline Paradox",
+                leg_actual: "Actual Rate",
+                leg_target: "Program Target",
+                hint: "Select any point for details",
+                alert_intro: "The program assumes a 5.8% baseline in 2025/2026 rising to 6.1% in year one, yet CAPMAS reported on Nov 18, 2026 that unemployment already reached 6.0% in Q3 2026.",
+                alert_base_lbl: "Document Baseline (2025/2026)",
+                alert_base_desc: "The figure underlying the projected drop to 5.5% by 2030.",
+                alert_real_lbl: "Q3 2026 (CAPMAS)",
+                alert_real_desc: "0.2 pp higher than Q2 and above the program's starting point.",
+                source: "Source: National Economic Transformation Program (2027–2030), p. 31, citing CAPMAS."
+            },
+            fr: {
+                badge: "Programme National 2027–2030",
+                title: "Taux de chômage (%)",
+                subtitle: "Trajectoire baissière depuis 2013/2014, avec une hausse prévue la première année avant d'atteindre 5,5%",
+                tab_all: "Parcours complet (17 ans)",
+                tab_actual: "Réel (2013–2026)",
+                tab_target: "Objectif (2026–2030)",
+                tab_alert: "Paradoxe de base",
+                leg_actual: "Taux réel",
+                leg_target: "Objectif du programme",
+                hint: "Sélectionnez un point pour les détails",
+                alert_intro: "Le programme part d'une base de 5,8% en 2025/2026, mais CAPMAS a annoncé le 18 novembre 2026 que le chômage atteignait déjà 6,0% au T3 2026.",
+                alert_base_lbl: "Base du document (2025/2026)",
+                alert_base_desc: "Chiffre servant de base à la baisse vers 5,5% en 2030.",
+                alert_real_lbl: "T3 2026 (CAPMAS)",
+                alert_real_desc: "Supérieur de 0,2 point au T2 et au point de départ du programme.",
+                source: "Source : Programme national de transformation économique (2027–2030), p. 31, d’après CAPMAS."
+            }
+        };
+
+        let currentLang = "ar";
+        let currentFilter = "all";
+        let selectedIndex = 13; // 2026/2027 (the uptick)
+
+        const svg = document.getElementById("line-svg");
+        const detailBox = document.getElementById("detail-box");
+        const detailYear = document.getElementById("detail-year");
+        const detailVal = document.getElementById("detail-val");
+        const detailNote = document.getElementById("detail-note");
+        const chartWrapper = document.getElementById("chart-wrapper");
+        const alertView = document.getElementById("alert-view");
+
+        function drawLineChart() {
+            const NS = "http://www.w3.org/2000/svg";
+            svg.innerHTML = "";
+
+            const padL = 42, padR = 24, padT = 26, padB = 46;
+            const W = 820, H = 265;
+            const chartW = W - padL - padR;
+            const chartH = H - padT - padB;
+            const minV = 4.5, maxV = 14.5;
+
+            const getX = (i) => padL + (i / (uData.length - 1)) * chartW;
+            const getY = (v) => padT + ((maxV - v) / (maxV - minV)) * chartH;
+
+            // Horizontal Grid Lines (6, 8, 10, 12, 14)
+            [6, 8, 10, 12, 14].forEach(tick => {
+                const y = getY(tick);
+                const line = document.createElementNS(NS, "line");
+                line.setAttribute("x1", padL);
+                line.setAttribute("x2", W - padR);
+                line.setAttribute("y1", y);
+                line.setAttribute("y2", y);
+                line.setAttribute("stroke", "var(--grid-line)");
+                line.setAttribute("stroke-dasharray", "4 4");
+                line.setAttribute("stroke-width", "1.2");
+                svg.appendChild(line);
+
+                const lbl = document.createElementNS(NS, "text");
+                lbl.setAttribute("x", padL - 8);
+                lbl.setAttribute("y", y + 4);
+                lbl.setAttribute("text-anchor", "end");
+                lbl.setAttribute("fill", "var(--text-muted)");
+                lbl.setAttribute("font-size", "12");
+                lbl.textContent = `${tick}%`;
+                svg.appendChild(lbl);
+            });
+
+            // Hand-colored offset shadow path under actual line (Rough Zine feel)
+            const actualPts = uData.slice(0, 13).map((d, i) => `${getX(i)},${getY(d.v)}`).join(" ");
+            const targetPts = uData.slice(12).map((d, i) => `${getX(i + 12)},${getY(d.v)}`).join(" ");
+
+            // Offset marker highlight for actual
+            const actualHighlight = document.createElementNS(NS, "polyline");
+            actualHighlight.setAttribute("points", actualPts);
+            actualHighlight.setAttribute("class", "hand-line");
+            actualHighlight.setAttribute("stroke", "var(--cyan)");
+            actualHighlight.setAttribute("stroke-opacity", "0.35");
+            actualHighlight.setAttribute("stroke-width", "9");
+            actualHighlight.setAttribute("transform", "translate(2, 3)");
+            actualHighlight.style.opacity = currentFilter === "target" ? "0.15" : "1";
+            svg.appendChild(actualHighlight);
+
+            // Actual main ink line
+            const actualLine = document.createElementNS(NS, "polyline");
+            actualLine.setAttribute("points", actualPts);
+            actualLine.setAttribute("class", "hand-line");
+            actualLine.setAttribute("stroke", "var(--cyan)");
+            actualLine.setAttribute("stroke-width", "3.2");
+            actualLine.style.opacity = currentFilter === "target" ? "0.2" : "1";
+            svg.appendChild(actualLine);
+
+            // Offset marker highlight for target
+            const targetHighlight = document.createElementNS(NS, "polyline");
+            targetHighlight.setAttribute("points", targetPts);
+            targetHighlight.setAttribute("class", "hand-line");
+            targetHighlight.setAttribute("stroke", "var(--accent)");
+            targetHighlight.setAttribute("stroke-opacity", "0.35");
+            targetHighlight.setAttribute("stroke-width", "9");
+            targetHighlight.setAttribute("transform", "translate(2, -3)");
+            targetHighlight.style.opacity = currentFilter === "actual" ? "0.15" : "1";
+            svg.appendChild(targetHighlight);
+
+            // Target dashed ink line
+            const targetLine = document.createElementNS(NS, "polyline");
+            targetLine.setAttribute("points", targetPts);
+            targetLine.setAttribute("class", "hand-line");
+            targetLine.setAttribute("stroke", "var(--accent)");
+            targetLine.setAttribute("stroke-width", "3.2");
+            targetLine.setAttribute("stroke-dasharray", "6 4");
+            targetLine.style.opacity = currentFilter === "actual" ? "0.2" : "1";
+            svg.appendChild(targetLine);
+
+            // Data Points & Labels
+            uData.forEach((d, i) => {
+                const cx = getX(i);
+                const cy = getY(d.v);
+                const g = document.createElementNS(NS, "g");
+                g.setAttribute("class", "point-group");
+                if (currentFilter !== "all" && currentFilter !== "alert" && d.type !== currentFilter) {
+                    g.classList.add("dimmed");
+                }
+
+                const isSelected = i === selectedIndex;
+                const color = d.type === "actual" ? "var(--cyan)" : "var(--accent)";
+
+                // Outer ring for selected
+                if (isSelected) {
+                    const ring = document.createElementNS(NS, "circle");
+                    ring.setAttribute("cx", cx);
+                    ring.setAttribute("cy", cy);
+                    ring.setAttribute("r", "10");
+                    ring.setAttribute("fill", "none");
+                    ring.setAttribute("stroke", "var(--text-primary)");
+                    ring.setAttribute("stroke-width", "1.5");
+                    ring.setAttribute("stroke-dasharray", "3 2");
+                    g.appendChild(ring);
+                }
+
+                const dot = document.createElementNS(NS, "circle");
+                dot.setAttribute("cx", cx);
+                dot.setAttribute("cy", cy);
+                dot.setAttribute("r", isSelected ? "6" : "4.2");
+                dot.setAttribute("fill", color);
+                dot.setAttribute("stroke", "var(--border-color)");
+                dot.setAttribute("stroke-width", "1.6");
+                dot.setAttribute("class", "point-dot");
+                g.appendChild(dot);
+
+                // Value label above point
+                const valTxt = document.createElementNS(NS, "text");
+                valTxt.setAttribute("x", cx);
+                valTxt.setAttribute("y", cy - 11);
+                valTxt.setAttribute("text-anchor", "middle");
+                valTxt.setAttribute("fill", isSelected ? "var(--text-primary)" : "var(--text-secondary)");
+                valTxt.setAttribute("font-size", isSelected ? "13" : "10.5");
+                valTxt.textContent = d.v.toFixed(1);
+                g.appendChild(valTxt);
+
+                // Year label on X axis
+                const yrTxt = document.createElementNS(NS, "text");
+                yrTxt.setAttribute("x", cx);
+                yrTxt.setAttribute("y", H - 14);
+                yrTxt.setAttribute("text-anchor", "middle");
+                yrTxt.setAttribute("fill", isSelected ? "var(--text-primary)" : "var(--text-muted)");
+                yrTxt.setAttribute("font-size", "10");
+                yrTxt.setAttribute("transform", `rotate(-35 ${cx} ${H - 14})`);
+                yrTxt.textContent = d.y;
+                g.appendChild(yrTxt);
+
+                g.addEventListener("click", () => selectPoint(i));
+                svg.appendChild(g);
+            });
+        }
+
+        function selectPoint(idx) {
+            selectedIndex = idx;
+            const d = uData[idx];
+            detailYear.textContent = d.full;
+            detailVal.textContent = `${d.v.toFixed(1)}%`;
+            detailNote.textContent = d[currentLang];
+            detailBox.classList.toggle("target-mode", d.type === "target");
+            drawLineChart();
+        }
+
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentFilter = btn.dataset.filter;
+
+                if (currentFilter === "alert") {
+                    chartWrapper.style.display = "none";
+                    alertView.classList.add("active");
+                } else {
+                    chartWrapper.style.display = "block";
+                    alertView.classList.remove("active");
+                    if (currentFilter === "actual" && uData[selectedIndex].type !== "actual") selectedIndex = 12;
+                    if (currentFilter === "target" && uData[selectedIndex].type !== "target") selectedIndex = 13;
+                    selectPoint(selectedIndex);
+                }
+            });
+        });
+
+        function applyLanguage(lang) {
+            currentLang = i18n[lang] ? lang : "ar";
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+            const dict = i18n[currentLang];
+            document.querySelectorAll("[data-i18n]").forEach(el => {
+                const key = el.getAttribute("data-i18n");
+                if (dict[key]) el.textContent = dict[key];
+            });
+            selectPoint(selectedIndex);
+        }
+
+        const hostLang = (document.documentElement.lang || "ar").slice(0, 2).toLowerCase();
+        applyLanguage(hostLang);
+    </script>
+<script>(function(){function n(){var e=document.querySelector(".embed-container");window.parent.postMessage({type:"chartResize",height:Math.ceil(e.getBoundingClientRect().bottom+window.scrollY+6)},"*");}
+window.addEventListener("load",n);window.addEventListener("resize",n);document.addEventListener("click",function(){setTimeout(n,60);});if(window.ResizeObserver)new ResizeObserver(n).observe(document.querySelector(".embed-container"));if(document.fonts)document.fonts.ready.then(n);n();})();</script>
+</body>
+</html>

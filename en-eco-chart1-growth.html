@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real GDP growth rate (%) | Zawia3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;1,400&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --z3-font-scale: 1;
+            --bg-wall: #F9F8F6;
+            --bg-card: #F2F3F2;
+            --text-primary: #18181B;
+            --text-secondary: #3F3F46;
+            --text-muted: #6E6E77;
+            --border-color: #27272A;
+            --accent: #D97706;
+            --accent-soft: rgba(217, 119, 6, 0.14);
+            --accent-border: rgba(217, 119, 6, 0.45);
+            --cyan: #1EA1B3;
+            --cyan-soft: rgba(30, 161, 179, 0.14);
+            --cyan-border: rgba(30, 161, 179, 0.45);
+            --ink-shadow: rgba(24, 24, 27, 0.16);
+            --tape-bg: rgba(245, 238, 220, 0.85);
+            --dot-color: rgba(24, 24, 27, 0.08);
+        }
+        html.dark, body.dark, [data-theme="dark"] {
+            --bg-wall: #121212;
+            --bg-card: #1D1D1D;
+            --text-primary: #F4F4F5;
+            --text-secondary: #D4D4D8;
+            --text-muted: #A1A1AA;
+            --border-color: #71717A;
+            --accent: #F59E0B;
+            --accent-soft: rgba(245, 158, 11, 0.16);
+            --accent-border: rgba(245, 158, 11, 0.5);
+            --cyan: #26B7C9;
+            --cyan-soft: rgba(38, 183, 201, 0.16);
+            --cyan-border: rgba(38, 183, 201, 0.5);
+            --ink-shadow: rgba(0, 0, 0, 0.55);
+            --tape-bg: rgba(65, 60, 50, 0.72);
+            --dot-color: rgba(255, 255, 255, 0.07);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]):not(.light) {
+                --bg-wall: #121212;
+                --bg-card: #1D1D1D;
+                --text-primary: #F4F4F5;
+                --text-secondary: #D4D4D8;
+                --text-muted: #A1A1AA;
+                --border-color: #71717A;
+                --accent: #F59E0B;
+                --accent-soft: rgba(245, 158, 11, 0.16);
+                --accent-border: rgba(245, 158, 11, 0.5);
+                --cyan: #26B7C9;
+                --cyan-soft: rgba(38, 183, 201, 0.16);
+                --cyan-border: rgba(38, 183, 201, 0.5);
+                --ink-shadow: rgba(0, 0, 0, 0.55);
+                --tape-bg: rgba(65, 60, 50, 0.72);
+                --dot-color: rgba(255, 255, 255, 0.07);
+            }
+        }
+
+        html[lang="ar"] *, html[lang="ar"] *::before, html[lang="ar"] *::after {
+            font-family: 'Amiri', serif !important;
+            font-weight: 400 !important;
+            box-sizing: border-box;
+        }
+        html:not([lang="ar"]) *, html:not([lang="ar"]) *::before, html:not([lang="ar"]) *::after {
+            font-family: 'Libre Baskerville', serif !important;
+            font-weight: 400 !important;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 8px;
+            background-color: transparent;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .embed-container {
+            position: relative;
+            width: 100%;
+            max-width: 920px;
+            margin: 12px auto;
+            background-color: var(--bg-wall);
+            background-image: radial-gradient(var(--dot-color) 1.2px, transparent 1.2px);
+            background-size: 16px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            box-shadow: 5px 6px 0px var(--ink-shadow);
+            padding: clamp(16px, 3vw, 28px);
+        }
+
+        .tape-strip {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-1.5deg);
+            width: 130px;
+            height: 26px;
+            background-color: var(--tape-bg);
+            border: 1px dashed rgba(120, 110, 90, 0.35);
+            clip-path: polygon(2% 0%, 98% 4%, 100% 96%, 0% 98%);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .stamp-badge {
+            display: inline-block;
+            border: 1.5px dashed var(--accent);
+            color: var(--accent);
+            padding: 2px 10px;
+            font-size: calc(0.84rem * var(--z3-font-scale));
+            transform: rotate(-2deg);
+            border-radius: 4px;
+            margin-bottom: 6px;
+            background: var(--accent-soft);
+        }
+
+        .z3-title {
+            font-size: calc(clamp(1.3rem, 2.4vw, 1.65rem) * var(--z3-font-scale));
+            line-height: 1.35;
+            margin: 0 0 6px 0;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--accent);
+            display: inline-block;
+            padding-bottom: 2px;
+        }
+
+        .z3-subtitle {
+            font-size: calc(clamp(0.95rem, 1.3vw, 1.05rem) * var(--z3-font-scale));
+            line-height: 1.5;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .z3-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border-color);
+            box-shadow: 2px 3px 0px var(--ink-shadow);
+            flex-shrink: 0;
+        }
+
+        /* Tabs */
+        .tabs-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 18px 0 14px 0;
+        }
+        .tab-btn {
+            position: relative;
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            border: 1.5px solid var(--border-color);
+            border-radius: 18px 5px 14px 6px / 6px 15px 5px 16px;
+            padding: 5px 12px;
+            font-size: calc(0.9rem * var(--z3-font-scale));
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+        .tab-btn:nth-child(odd) { transform: rotate(-1deg); }
+        .tab-btn:nth-child(even) { transform: rotate(1deg); }
+        .tab-btn:hover { transform: rotate(0deg) translateY(-2px); box-shadow: 2px 3px 0 var(--ink-shadow); }
+        .tab-btn.active {
+            background: var(--text-primary);
+            color: var(--bg-wall);
+            transform: rotate(0deg);
+            box-shadow: 3px 3px 0 var(--accent);
+        }
+        .tab-btn.gap-tab.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 3px 3px 0 var(--border-color);
+        }
+
+        /* Legend */
+        .legend-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: calc(0.88rem * var(--z3-font-scale));
+            color: var(--text-muted);
+        }
+        .leg-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 3px;
+            margin-inline-end: 5px;
+            vertical-align: middle;
+        }
+
+        /* Chart Stage */
+        .chart-stage {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px 4px 14px 5px / 5px 12px 4px 10px;
+            padding: 16px 10px 12px 10px;
+            position: relative;
+        }
+
+        .bars-grid {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: clamp(2px, 0.7vw, 6px);
+            width: 100%;
+            height: 215px;
+            padding-top: 24px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .bar-col {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            height: 100%;
+            cursor: pointer;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .bar-col.dimmed { opacity: 0.24; }
+
+        .bar-val {
+            font-size: calc(clamp(0.6rem, 0.95vw, 0.82rem) * var(--z3-font-scale));
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            white-space: nowrap;
+        }
+
+        .bar-year {
+            font-size: calc(clamp(0.54rem, 0.8vw, 0.72rem) * var(--z3-font-scale));
+            color: var(--text-muted);
+            margin-top: 6px;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            white-space: nowrap;
+            line-height: 1;
+        }
+
+        .bar-pill {
+            width: 100%;
+            max-width: 24px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 7px 3px 6px 3px / 5px 7px 3px 6px;
+            transition: all 0.2s ease;
+            position: relative;
+            background: transparent;
+            filter: url(#ink-rough);
+            z-index: 2;
+        }
+        /* Out-of-the-lines hand-colored marker fill */
+        .bar-pill::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 6px 4px 6px 3px / 4px 7px 3px 6px;
+            transform: translate(3px, -2px) rotate(0.8deg);
+            z-index: -1;
+            opacity: 0.88;
+            transition: transform 0.2s ease;
+        }
+        .bar-pill.actual::before {
+            background-color: var(--cyan);
+            background-image: repeating-linear-gradient(
+                -52deg,
+                transparent,
+                transparent 4px,
+                rgba(255,255,255,0.18) 4px,
+                rgba(255,255,255,0.18) 6px
+            );
+        }
+        .bar-pill.target::before {
+            background-color: var(--accent);
+            background-image: repeating-linear-gradient(
+                -42deg,
+                transparent,
+                transparent 4px,
+                rgba(255,255,255,0.22) 4px,
+                rgba(255,255,255,0.22) 7px
+            );
+        }
+        .bar-col:nth-child(3n+1) .bar-pill { transform: rotate(-0.7deg); }
+        .bar-col:nth-child(3n+2) .bar-pill { transform: rotate(0.6deg); }
+        .bar-col:nth-child(3n) .bar-pill { transform: rotate(-0.4deg); }
+        .bar-col:hover .bar-pill {
+            transform: translateY(-3px) rotate(0.3deg);
+            box-shadow: 2px 3px 0 var(--ink-shadow);
+        }
+        .bar-pill.selected {
+            box-shadow: 0 0 0 2px var(--bg-wall), 0 0 0 3.5px var(--text-primary);
+            transform: scaleY(1.03) rotate(0deg) !important;
+        }
+        .bar-pill.selected::before {
+            transform: translate(4px, -3px) rotate(-0.6deg);
+            opacity: 1;
+        }
+
+        /* Sticky Detail Box */
+        .detail-box {
+            margin-top: 16px;
+            background: var(--bg-wall);
+            border: 1.5px solid var(--border-color);
+            border-inline-start: 4px solid var(--cyan);
+            border-radius: 6px 14px 5px 12px;
+            padding: 12px 16px;
+            box-shadow: 3px 4px 0px var(--ink-shadow);
+            position: relative;
+        }
+        .detail-box.target-mode {
+            border-inline-start-color: var(--accent);
+        }
+        .detail-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        .detail-num {
+            font-size: calc(1.5rem * var(--z3-font-scale));
+            color: var(--cyan);
+        }
+        .detail-box.target-mode .detail-num {
+            color: var(--accent);
+        }
+        .detail-text {
+            font-size: calc(1rem * var(--z3-font-scale));
+            line-height: 1.55;
+            color: var(--text-secondary);
+            margin: 0;
+        }
+
+        /* Gap View */
+        .gap-view {
+            display: none;
+            padding: 14px 6px;
+        }
+        .gap-view.active { display: block; }
+        .gap-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-top: 12px;
+        }
+        .gap-card {
+            background: var(--bg-wall);
+            border: 1.5px solid var(--border-color);
+            border-radius: 10px 4px 12px 4px;
+            padding: 14px;
+            box-shadow: 3px 4px 0 var(--ink-shadow);
+        }
+        .gap-big {
+            font-size: calc(2.1rem * var(--z3-font-scale));
+            line-height: 1.1;
+            margin: 4px 0;
+        }
+
+        .z3-footer {
+            margin-top: 14px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border-color);
+            font-size: calc(0.86rem * var(--z3-font-scale));
+            color: var(--text-muted);
+        }
+    svg text{direction:ltr} @media(max-width:480px){.line-svg text,.area-svg text{font-size:19px}}
+    </style>
+</head>
+<body>
+
+    <!-- SVG Ink Filter -->
+    <svg width="0" height="0" style="position:absolute;">
+        <defs>
+            <filter id="ink-rough">
+                <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.1" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+        </defs>
+    </svg>
+
+    <div class="embed-container">
+        <div class="tape-strip"></div>
+
+        <!-- Header -->
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
+            <div>
+                <div class="stamp-badge" data-i18n="badge">وثيقة البرنامج الوطني 2027–2030</div>
+                <h2 class="z3-title" data-i18n="title">معدل النمو الحقيقي للناتج المحلي الإجمالي (%)</h2>
+                <p class="z3-subtitle" data-i18n="subtitle">مسار الاقتصاد المصري الفعلي منذ 2013/2014 مقارنةً بمستهدفات البرنامج الجديد حتى 2029/2030</p>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="tabs-row" id="tabs-row">
+            <button class="tab-btn active" data-filter="all" data-i18n="tab_all">كل السنوات (17 عامًا)</button>
+            <button class="tab-btn" data-filter="recovery" data-i18n="tab_recovery">التعافي (2013–2018)</button>
+            <button class="tab-btn" data-filter="accel" data-i18n="tab_accel">التسارع وكورونا (2018–2022)</button>
+            <button class="tab-btn" data-filter="crises" data-i18n="tab_crises">الأزمات (2022–2026)</button>
+            <button class="tab-btn" data-filter="target" data-i18n="tab_target">المستهدفات (2026–2030)</button>
+            <button class="tab-btn gap-tab" data-filter="gap" data-i18n="tab_gap">فجوة 2030: 6.8% أم 8.1%؟</button>
+        </div>
+
+        <!-- Chart Stage -->
+        <div id="chart-wrapper">
+            <div class="legend-row">
+                <div>
+                    <span style="margin-inline-end:12px;"><span class="leg-dot" style="background:var(--cyan);"></span><span data-i18n="leg_actual">معدل فعلي</span></span>
+                    <span><span class="leg-dot" style="background:var(--accent);"></span><span data-i18n="leg_target">مستهدف البرنامج الوطني</span></span>
+                </div>
+                <span data-i18n="hint">اختر/ي أي عمود للتفاصيل</span>
+            </div>
+
+            <div class="chart-stage">
+                <div class="bars-grid" id="bars-grid"></div>
+            </div>
+
+            <!-- Sticky Note Detail -->
+            <div class="detail-box" id="detail-box">
+                <div class="detail-header">
+                    <strong id="detail-year" style="font-size:calc(1.15rem * var(--z3-font-scale));">2029/2030</strong>
+                    <span class="detail-num" id="detail-val">6.8%</span>
+                </div>
+                <p class="detail-text" id="detail-note">المستهدف النهائي المعلن رسميًا من وزارة التخطيط في مؤتمر جامعة القاهرة.</p>
+            </div>
+        </div>
+
+        <!-- Gap Comparison View -->
+        <div class="gap-view" id="gap-view">
+            <div class="chart-stage">
+                <p class="detail-text" data-i18n="gap_intro" style="margin-bottom:8px;">
+                    بين 17 و19 ديسمبر 2026، نشرت 4 مواقع إخبارية مصرية أن البرنامج يستهدف نموًا بنسبة 8.1% بحلول 2029/2030، لكن النسخة النهائية الرسمية التي أُعلنت في جامعة القاهرة سجّلت 6.8% فقط.
+                </p>
+                <div class="gap-cards">
+                    <div class="gap-card" style="border-inline-start: 4px solid var(--accent);">
+                        <div class="z3-subtitle" data-i18n="gap_official_lbl">الوثيقة الرسمية (ص 29)</div>
+                        <div class="gap-big" style="color:var(--accent);">6.8%</div>
+                        <p class="detail-text" data-i18n="gap_official_desc">الرقم المعلن رسميًا من وزارة التخطيط والتنمية الاقتصادية والبنك المركزي.</p>
+                    </div>
+                    <div class="gap-card" style="border-inline-start: 4px solid var(--cyan);">
+                        <div class="z3-subtitle" data-i18n="gap_media_lbl">التغطيات الإعلامية المبكرة</div>
+                        <div class="gap-big" style="color:var(--cyan);">8.1%</div>
+                        <p class="detail-text" data-i18n="gap_media_desc">نُشر بين 17 و19 ديسمبر في 4 مواقع إخبارية (فارق 1.3 نقطة مئوية).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="z3-footer" data-i18n="source">
+            المصدر: النسخة الكاملة للبرنامج الوطني للتحول الاقتصادي (2027–2030)، وزارة التخطيط والتنمية الاقتصادية والبنك المركزي المصري، ص 29.
+        </div>
+    </div>
+
+    <script>
+        const gdpData = [
+            { y: "13/14", full: "2013/2014", v: 2.9, type: "actual", phase: "recovery", ar: "أول أعوام السلسلة الواردة في الوثيقة.", en: "First year of the series in the document.", fr: "Première année de la série du document." },
+            { y: "14/15", full: "2014/2015", v: 4.4, type: "actual", phase: "recovery", ar: "تسارع ملموس في النمو مع بداية خطط التحفيز الاقتصادي.", en: "Noticeable growth acceleration with stimulus plans.", fr: "Accélération notable de la croissance." },
+            { y: "15/16", full: "2015/2016", v: 4.4, type: "actual", phase: "recovery", ar: "استقرار نسبي لمعدل النمو عند 4.4%.", en: "Relative stability at 4.4%.", fr: "Stabilité relative à 4,4%." },
+            { y: "16/17", full: "2016/2017", v: 4.2, type: "actual", phase: "recovery", ar: "عام بدء برنامج الإصلاح الاقتصادي وتحرير سعر الصرف.", en: "Year of economic reform program and currency float.", fr: "Année du programme de réformes économiques." },
+            { y: "17/18", full: "2017/2018", v: 5.3, type: "actual", phase: "recovery", ar: "قفزة في معدل النمو متجاوزًا حاجز 5%.", en: "Growth jump surpassing the 5% threshold.", fr: "Bond de la croissance au-delà de 5%." },
+            { y: "18/19", full: "2018/2019", v: 5.6, type: "actual", phase: "accel", ar: "تواصل إيقاع النمو المتسارع في إطار خطة التنمية.", en: "Continued accelerated growth under the development plan.", fr: "Poursuite du rythme accéléré." },
+            { y: "19/20", full: "2019/2020", v: 3.6, type: "actual", phase: "accel", ar: "تراجع النمو نتيجة تداعيات جائحة فيروس كورونا.", en: "Slowdown due to the COVID-19 pandemic.", fr: "Ralentissement dû à la pandémie de COVID-19." },
+            { y: "20/21", full: "2020/2021", v: 3.3, type: "actual", phase: "accel", ar: "استمرار أثر الجائحة على النشاط الاقتصادي العالمي والمحلي.", en: "Continued pandemic impact on global and local activity.", fr: "Impact continu de la pandémie." },
+            { y: "21/22", full: "2021/2022", v: 6.6, type: "actual", phase: "accel", ar: "أعلى معدل نمو فعلي في السلسلة بدعم من تعافي ما بعد الجائحة.", en: "Highest actual growth in the series driven by post-COVID rebound.", fr: "Plus forte croissance réelle de la série." },
+            { y: "22/23", full: "2022/2023", v: 3.8, type: "actual", phase: "crises", ar: "تباطؤ النمو تحت وطأة تداعيات الأزمة الروسية/الأوكرانية.", en: "Slowdown amid the Russia-Ukraine crisis.", fr: "Ralentissement lié à la crise russo-ukrainienne." },
+            { y: "23/24", full: "2023/2024", v: 2.4, type: "actual", phase: "crises", ar: "أدنى معدل في السلسلة مع اضطرابات البحر الأحمر وتعطل قناة السويس والعدوان على فلسطين.", en: "Lowest rate in the series amid Red Sea disruptions, the Suez Canal disruption and the aggression on Palestine.", fr: "Taux le plus bas, avec les perturbations en mer Rouge et au canal de Suez et l’agression contre la Palestine." },
+            { y: "24/25", full: "2024/2025", v: 4.4, type: "actual", phase: "crises", ar: "عودة معدلات النمو للارتفاع في ضوء الإجراءات الإصلاحية.", en: "Rebound in growth rates following reform measures.", fr: "Rebond de la croissance après les réformes." },
+            { y: "25/26", full: "2025/2026", v: 5.1, type: "actual", phase: "crises", ar: "خط الأساس المعتمد في الوثيقة (الربع الأخير سجل 4.7% فقط).", en: "Baseline in the document (Q4 recorded 4.7%).", fr: "Base de référence (T4 à 4,7%)." },
+            { y: "26/27", full: "2026/2027", v: 5.4, type: "target", phase: "target", ar: "أولى سنوات البرنامج الوطني للتحول الاقتصادي.", en: "First year of the National Economic Transformation Program.", fr: "Première année du programme national." },
+            { y: "27/28", full: "2027/2028", v: 5.9, type: "target", phase: "target", ar: "مستهدف تسارع النمو بدعم من الاستثمار الخاص والتصدير.", en: "Targeted acceleration led by private investment and exports.", fr: "Accélération ciblée par l'investissement privé." },
+            { y: "28/29", full: "2028/2029", v: 6.4, type: "target", phase: "target", ar: "استمرار المسار التصاعدي المستهدف في السيناريو الأساسي.", en: "Continued upward trajectory in the baseline scenario.", fr: "Poursuite de la trajectoire haussière." },
+            { y: "29/30", full: "2029/2030", v: 6.8, type: "target", phase: "target", ar: "المستهدف النهائي الرسمي (مقابل 8.1% تداولتها 4 مواقع إخبارية).", en: "Official final target (vs. 8.1% reported by 4 news sites).", fr: "Objectif final officiel (contre 8,1% dans la presse)." }
+        ];
+
+        const i18n = {
+            ar: {
+                badge: "وثيقة البرنامج الوطني 2027–2030",
+                title: "معدل النمو الحقيقي للناتج المحلي الإجمالي (%)",
+                subtitle: "مسار الاقتصاد المصري الفعلي منذ 2013/2014 مقارنةً بمستهدفات البرنامج الجديد حتى 2029/2030",
+                tab_all: "كل السنوات (17 عامًا)",
+                tab_recovery: "التعافي (2013–2018)",
+                tab_accel: "التسارع وكورونا (2018–2022)",
+                tab_crises: "الأزمات (2022–2026)",
+                tab_target: "المستهدفات (2026–2030)",
+                tab_gap: "فجوة 2030: 6.8% أم 8.1%؟",
+                leg_actual: "معدل فعلي",
+                leg_target: "مستهدف البرنامج الوطني",
+                hint: "اختر/ي أي عمود للتفاصيل",
+                gap_intro: "بين 17 و19 ديسمبر 2026، نشرت 4 مواقع إخبارية مصرية أن البرنامج يستهدف نموًا بنسبة 8.1% بحلول 2029/2030، لكن النسخة النهائية الرسمية التي أُعلنت في جامعة القاهرة سجّلت 6.8% فقط.",
+                gap_official_lbl: "الوثيقة الرسمية (ص 29)",
+                gap_official_desc: "الرقم المعلن رسميًا من وزارة التخطيط والتنمية الاقتصادية والبنك المركزي.",
+                gap_media_lbl: "التغطيات الإعلامية المبكرة",
+                gap_media_desc: "نُشر بين 17 و19 ديسمبر في 4 مواقع إخبارية (فارق 1.3 نقطة مئوية).",
+                source: "المصدر: النسخة الكاملة للبرنامج الوطني للتحول الاقتصادي (2027–2030)، وزارة التخطيط والتنمية الاقتصادية والبنك المركزي المصري، ص 29."
+            },
+            en: {
+                badge: "National Program 2027–2030",
+                title: "Real GDP Growth Rate (%)",
+                subtitle: "Egypt's actual economic path since 2013/2014 vs. the new program's targets up to 2029/2030",
+                tab_all: "All Years (17)",
+                tab_recovery: "Recovery (2013–2018)",
+                tab_accel: "Acceleration (2018–2022)",
+                tab_crises: "Crises (2022–2026)",
+                tab_target: "Targets (2026–2030)",
+                tab_gap: "2030 Gap: 6.8% vs 8.1%",
+                leg_actual: "Actual Rate",
+                leg_target: "Program Target",
+                hint: "Select any bar for details",
+                gap_intro: "Between Dec 17–19, 2026, four Egyptian news outlets reported an 8.1% growth target for 2029/2030, whereas the official final document announced at Cairo University recorded 6.8%.",
+                gap_official_lbl: "Official Document (p. 29)",
+                gap_official_desc: "Officially announced by the Ministry of Planning and Central Bank.",
+                gap_media_lbl: "Early Media Reports",
+                gap_media_desc: "Reported Dec 17–19 across 4 news outlets (a 1.3 pp gap).",
+                source: "Source: Full text of the National Economic Transformation Program (2027–2030), Ministry of Planning & CBE, p. 29."
+            },
+            fr: {
+                badge: "Programme National 2027–2030",
+                title: "Taux de croissance réelle du PIB (%)",
+                subtitle: "Trajectoire réelle depuis 2013/2014 comparée aux objectifs jusqu'en 2029/2030",
+                tab_all: "Toutes les années (17)",
+                tab_recovery: "Reprise (2013–2018)",
+                tab_accel: "Accélération (2018–2022)",
+                tab_crises: "Crises (2022–2026)",
+                tab_target: "Objectifs (2026–2030)",
+                tab_gap: "Écart 2030: 6,8% vs 8,1%",
+                leg_actual: "Taux réel",
+                leg_target: "Objectif du programme",
+                hint: "Sélectionnez une barre",
+                gap_intro: "Entre le 17 et le 19 décembre 2026, 4 médias ont rapporté un objectif de 8,1% pour 2029/2030, alors que le document officiel affiche 6,8%.",
+                gap_official_lbl: "Document officiel (p. 29)",
+                gap_official_desc: "Annoncé par le ministère de la Planification et la Banque centrale.",
+                gap_media_lbl: "Premiers articles de presse",
+                gap_media_desc: "Publiés entre le 17 et le 19 décembre (écart de 1,3 point).",
+                source: "Source : Programme national de transformation économique (2027–2030), ministère de la Planification et Banque centrale d’Égypte, p. 29."
+            }
+        };
+
+        let currentLang = "ar";
+        let currentFilter = "all";
+        let selectedIndex = 16; // 2029/2030
+
+        const grid = document.getElementById("bars-grid");
+        const detailBox = document.getElementById("detail-box");
+        const detailYear = document.getElementById("detail-year");
+        const detailVal = document.getElementById("detail-val");
+        const detailNote = document.getElementById("detail-note");
+        const chartWrapper = document.getElementById("chart-wrapper");
+        const gapView = document.getElementById("gap-view");
+
+        function renderBars() {
+            grid.innerHTML = "";
+            const maxVal = 7.5;
+            gdpData.forEach((d, idx) => {
+                const col = document.createElement("div");
+                col.className = "bar-col";
+                if (currentFilter !== "all" && currentFilter !== "gap" && d.phase !== currentFilter) {
+                    col.classList.add("dimmed");
+                }
+
+                const valSpan = document.createElement("span");
+                valSpan.className = "bar-val";
+                valSpan.textContent = d.v.toFixed(1);
+
+                const pill = document.createElement("div");
+                pill.className = `bar-pill ${d.type}` + (idx === selectedIndex ? " selected" : "");
+                pill.style.height = `${Math.max(12, (d.v / maxVal) * 145)}px`;
+
+                const yearSpan = document.createElement("span");
+                yearSpan.className = "bar-year";
+                yearSpan.textContent = d.y;
+
+                col.appendChild(valSpan);
+                col.appendChild(pill);
+                col.appendChild(yearSpan);
+
+                col.addEventListener("click", () => selectYear(idx));
+                grid.appendChild(col);
+            });
+        }
+
+        function selectYear(idx) {
+            selectedIndex = idx;
+            const d = gdpData[idx];
+            detailYear.textContent = d.full;
+            detailVal.textContent = `${d.v.toFixed(1)}%`;
+            detailNote.textContent = d[currentLang];
+            detailBox.classList.toggle("target-mode", d.type === "target");
+            renderBars();
+        }
+
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                currentFilter = btn.dataset.filter;
+
+                if (currentFilter === "gap") {
+                    chartWrapper.style.display = "none";
+                    gapView.classList.add("active");
+                } else {
+                    chartWrapper.style.display = "block";
+                    gapView.classList.remove("active");
+                    if (currentFilter !== "all") {
+                        const firstMatch = gdpData.findIndex(d => d.phase === currentFilter);
+                        if (firstMatch !== -1) selectedIndex = firstMatch;
+                    }
+                    selectYear(selectedIndex);
+                }
+            });
+        });
+
+        function applyLanguage(lang) {
+            currentLang = i18n[lang] ? lang : "ar";
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+            const dict = i18n[currentLang];
+            document.querySelectorAll("[data-i18n]").forEach(el => {
+                const key = el.getAttribute("data-i18n");
+                if (dict[key]) el.textContent = dict[key];
+            });
+            selectYear(selectedIndex);
+        }
+
+        // Sync with host page language if embedded
+        const hostLang = (document.documentElement.lang || "ar").slice(0, 2).toLowerCase();
+        applyLanguage(hostLang);
+    </script>
+<script>(function(){function n(){var e=document.querySelector(".embed-container");window.parent.postMessage({type:"chartResize",height:Math.ceil(e.getBoundingClientRect().bottom+window.scrollY+6)},"*");}
+window.addEventListener("load",n);window.addEventListener("resize",n);document.addEventListener("click",function(){setTimeout(n,60);});if(window.ResizeObserver)new ResizeObserver(n).observe(document.querySelector(".embed-container"));if(document.fonts)document.fonts.ready.then(n);n();})();</script>
+</body>
+</html>
